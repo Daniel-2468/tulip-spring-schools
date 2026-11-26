@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en" class="auth-checking">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parent Portal | Tulip Spring Schools</title>
+    <link rel="icon" href="images/logo-icon.png" type="image/png"/>
+    <!-- Google Fonts & Bootstrap -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/css4.css">
+    <script src="https://www.google.com/recaptcha/api.js?render=6LcU0zMuAAAAAJoxXyVZ5e5kNWQi3y99oARzkba8"></script>
+</head>
+<body>
+    <!-- Header Navigation -->
+    <header class="portal-header d-flex justify-content-between align-items-center">
+        <div>
+            <a href="index.html" class="portal-brand">
+                Tulip Spring Schools
+                <span>Parent & Bursary Portal</span>
+            </a>
+        </div>
+        <div class="d-flex align-items-center">
+            <div class="header-links d-none d-md-block">
+                <a href="index.html"><i class="bi bi-house me-1"></i> Home</a>
+                <a href="discover.html"><i class="bi bi-compass me-1"></i> Discover</a>
+            </div>
+            <div id="authNavContainer" class="d-flex align-items-center">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+    </header>
+    <!-- Gold Accent Line -->
+    <div class="nav-gold-divider"></div>
+    <!-- Hero Section -->
+    <section class="hero-banner">
+        <div class="container-fluid px-md-4">
+            <div class="hero-badge">
+                <i class="bi bi-shield-check me-1"></i> ADMISSION & FEES PORTAL &bull; <span data-active-session>2026/2027</span>
+            </div>
+            <h1 class="hero-title">Parent Dashboard & Tuition Portal</h1>
+            <p class="hero-subtitle">
+                Access official fee breakdowns, retrieve separated Primary & College bank account details, and securely submit payment verifications.
+            </p>
+        </div>
+    </section>
+    <!-- Main Container -->
+    <main class="container-fluid px-md-4 py-4">
+        <!-- Guest Prompt Card -->
+        <div id="guestPromptCard" class="portal-card mb-4 text-center py-5" style="display: none;">
+            <div class="mx-auto mb-3" style="width: 60px; height: 60px; border-radius: 50%; background: #FEF3C7; display: flex; align-items: center; justify-content: center;">
+                <i class="bi bi-person-lock text-warning fs-3"></i>
+            </div>
+            <h4 class="fw-bold mb-2">Sign in to Access Your Personal Parent Dashboard</h4>
+            <p class="text-muted small mx-auto mb-4" style="max-width: 500px;">
+                Create a personal account or sign in to track payment approvals in real time, view official session bills, and store your student verification history.
+            </p>
+            <div class="d-flex justify-content-center gap-2">
+                <button class="btn btn-portal-gold px-4" id="btnOpenAuthModal">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> Sign In / Create Account
+                </button>
+            </div>
+        </div>
+        <!-- Authenticated Parent Dashboard Area -->
+        <div id="parentDashboardArea" style="display: none;">
+            <!-- Parent Info Bar -->
+            <div class="portal-card mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <span class="text-muted small fw-semibold">Authenticated Parent Account</span>
+                    <h5 class="mb-0 fw-bold text-dark" id="dashParentName">Parent Name</h5>
+                    <span class="text-muted small" id="dashParentEmail">parent@gmail.com</span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-light text-dark border px-3 py-2">
+                        <i class="bi bi-calendar3 me-1 text-warning"></i> Active Session: <strong data-active-session>2026/2027</strong>
+                    </span>
+                </div>
+            </div>
+            <!-- Dashboard Modules Row -->
+            <div class="row g-4">
+                
+                <!-- STEP 2: DYNAMIC 3-TIER SESSION BILL BREAKDOWN COMPONENT -->
+                <div class="col-lg-12">
+                    <div class="portal-card" id="moduleBillBreakdown">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                            <div class="portal-card-header mb-0">
+                                <i class="bi bi-file-earmark-spreadsheet text-warning fs-5"></i>
+                                <span>Official Academic Session Bill Breakdown</span>
+                            </div>
+                            <span class="badge bg-light text-dark border">
+                                Academic Year: <span data-active-session class="fw-bold text-warning">2026/2027</span>
+                            </span>
+                        </div>
+                        <p class="text-muted small mb-3">
+                            Customize your schedule below by choosing your child's <strong>Class Level</strong>, <strong>Academic Term</strong>, and <strong>Enrollment Status</strong>.
+                        </p>
+                        <!-- Interactive 3-Tier Controls Bar -->
+                        <div class="p-3 bg-light rounded border">
+                            <div class="row g-3 align-items-end">
+                                
+                                <!-- 1. Class Level Selector -->
+                                <div class="col-md-5">
+                                    <label for="selectClassBreakdown" class="form-label small fw-bold text-dark mb-1">
+                                        1. Select Student Class Level:
+                                    </label>
+                                    <select class="form-select form-control-portal" id="selectClassBreakdown">
+                                        <option value="" selected disabled>-- Select a class level --</option>
+                                        <optgroup label="Early Years & Nursery">
+                                            <option value="Playgroup">Playgroup (P/G)</option>
+                                            <option value="Nursery 1 & 2">Nursery 1 & Nursery 2 (NUR-K.G.)</option>
+                                        </optgroup>
+                                        <optgroup label="Primary School">
+                                            <option value="Primary 1–3">Primary 1 – 3 (PRY 1–3)</option>
+                                            <option value="Primary 4–5">Primary 4 – 5 (PRY 4–5)</option>
+                                        </optgroup>
+                                        <optgroup label="Secondary College">
+                                            <option value="JSS 1–3">Junior Secondary (JSS 1 – 3)</option>
+                                            <option value="SSS 1–3">Senior Secondary (SSS 1 – 3)</option>
+                                        </optgroup>
+                                    </select>
+                                </div>
+                                <!-- 2. Term Selector Pills -->
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-bold text-dark mb-1 d-block">
+                                        2. Academic Term:
+                                    </label>
+                                    <div class="btn-group w-100 filter-btn-group" role="group">
+                                        <input type="radio" class="btn-check" name="termOption" id="term1" value="1st Term" checked>
+                                        <label class="btn btn-outline-gold" for="term1">1st Term</label>
+                                        <input type="radio" class="btn-check" name="termOption" id="term2" value="2nd Term">
+                                        <label class="btn btn-outline-gold" for="term2">2nd Term</label>
+                                        <input type="radio" class="btn-check" name="termOption" id="term3" value="3rd Term">
+                                        <label class="btn btn-outline-gold" for="term3">3rd Term</label>
+                                    </div>
+                                </div>
+                                <!-- 3. Enrollment Status Selector -->
+                                <div class="col-md-3">
+                                    <label class="form-label small fw-bold text-dark mb-1 d-block">
+                                        3. Student Status:
+                                    </label>
+                                    <div class="btn-group w-100 filter-btn-group" role="group" id="statusButtonGroup">
+                                        <input type="radio" class="btn-check" name="enrollStatus" id="statusReturning" value="Returning" checked>
+                                        <label class="btn btn-outline-gold" for="statusReturning">Returning</label>
+                                        <input type="radio" class="btn-check" name="enrollStatus" id="statusNew" value="New Entry">
+                                        <label class="btn btn-outline-gold" for="statusNew">New Entry</label>
+                                    </div>
+                                </div>
+                                <!-- Action Button Row -->
+                                <div class="col-12 pt-2 border-top d-flex justify-content-between align-items-center flex-wrap control-action-row">
+                                    <span class="small text-muted" id="termStatusNotice">
+                                        <i class="bi bi-info-circle me-1"></i> New Entry includes starter packs (Uniforms & P.E. wears).
+                                    </span>
+                                    <button type="button" class="btn btn-portal-gold px-4 fw-bold" id="btnTriggerBreakdownModal" disabled>
+                                        <i class="bi bi-eye me-1"></i> View Itemized Bill Schedule
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- STEP 3: SEPARATED BANK ACCOUNTS (PRIMARY VS COLLEGE) -->
+                <div class="col-lg-6">
+                    <div class="portal-card h-100" id="moduleBankAccounts">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="portal-card-header mb-0">
+                                <i class="bi bi-bank text-warning fs-5"></i>
+                                <span>Official School Bank Accounts</span>
+                            </div>
+                            <span class="badge bg-light text-muted border small" id="bankRoutingStatus">
+                                Select class above to highlight account
+                            </span>
+                        </div>
+                        <p class="text-muted small mb-3">
+                            Tulip Spring maintains separate bank accounts for Primary and College operations. Please copy and transfer only to the designated account for your child's level.
+                        </p>
+                        <div class="row g-3">
+                            
+                            <!-- Card A: Primary School Account -->
+                            <div class="col-12">
+                                <div class="bank-card" id="cardPrimaryAccount">
+                                    <div class="d-flex justify-content-between align-items-start mb-1">
+                                        <span class="bank-card-tag tag-primary">
+                                            <i class="bi bi-mortarboard me-1"></i> Primary School Account
+                                        </span>
+                                        <span class="bank-routing-badge bg-primary text-white d-none" id="badgePrimaryActive">
+                                            <i class="bi bi-check-circle-fill me-1"></i> Pay Here
+                                        </span>
+                                    </div>
+                                    <div class="bank-name-title">Access Bank</div>
+                                    <div class="small text-muted mb-2">Account Name: <strong class="text-dark">Tulip Spring School</strong></div>
+                                    <div class="small text-muted">Applicable For: <em>Playgroup, Nursery 1-2, Primary 1-5</em></div>
+                                    
+                                    <div class="account-num-box">
+                                        <div>
+                                            <div class="text-muted" style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase;">Account Number</div>
+                                            <div class="account-num-display">0824924043</div>
+                                        </div>
+                                        <button type="button" class="btn btn-copy-acc" data-account="0824924043" id="btnCopyPrimary">
+                                            <i class="bi bi-copy me-1"></i> Copy
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Card B: College Account -->
+                            <div class="col-12">
+                                <div class="bank-card" id="cardCollegeAccount">
+                                    <div class="d-flex justify-content-between align-items-start mb-1">
+                                        <span class="bank-card-tag tag-college">
+                                            <i class="bi bi-building me-1"></i> College Account (Secondary)
+                                        </span>
+                                        <span class="bank-routing-badge bg-warning text-dark d-none" id="badgeCollegeActive">
+                                            <i class="bi bi-check-circle-fill me-1"></i> Pay Here
+                                        </span>
+                                    </div>
+                                    <div class="bank-name-title">Access Bank</div>
+                                    <div class="small text-muted mb-2">Account Name: <strong class="text-dark">Tulip Spring School</strong></div>
+                                    <div class="small text-muted">Applicable For: <em>Junior Secondary (JSS 1-3) & Senior Secondary (SSS 1-3)</em></div>
+                                    
+                                    <div class="account-num-box">
+                                        <div>
+                                            <div class="text-muted" style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase;">Account Number</div>
+                                            <div class="account-num-display">1818656683</div>
+                                        </div>
+                                        <button type="button" class="btn btn-copy-acc" data-account="1818656683" id="btnCopyCollege">
+                                            <i class="bi bi-copy me-1"></i> Copy
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- STEP 4: PAYMENT PROOF SUBMISSION FORM -->
+                <div class="col-lg-6">
+                    <div class="portal-card h-100" id="modulePaymentForm">
+                        <div class="portal-card-header">
+                            <i class="bi bi-cloud-arrow-up text-warning"></i>
+                            <span>Submit Payment Proof</span>
+                        </div>
+                        <p class="text-muted small mb-3">
+                            Upload your child's passport photograph and bank payment receipt.
+                        </p>
+                        <form id="formPaymentProof" novalidate>
+                            <div id="payAlert" class="alert d-none py-2 small" role="alert"></div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-bold mb-1" for="payChildName">Child's Full Name</label>
+                                <input type="text" id="payChildName" class="form-control form-control-portal" placeholder="e.g. Ayomide Adebayo" maxlength="100" autocomplete="off" required>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-bold mb-1" for="payClass">Class Level</label>
+                                <select id="payClass" class="form-select form-control-portal" required>
+                                    <option value="" selected disabled>-- Select class level --</option>
+                                    <optgroup label="Early Years & Nursery">
+                                        <option value="Playgroup">Playgroup (P/G)</option>
+                                        <option value="Nursery 1 & 2">Nursery 1 & Nursery 2 (NUR-K.G.)</option>
+                                    </optgroup>
+                                    <optgroup label="Primary School">
+                                        <option value="Primary 1–3">Primary 1 – 3 (PRY 1–3)</option>
+                                        <option value="Primary 4–5">Primary 4 – 5 (PRY 4–5)</option>
+                                    </optgroup>
+                                    <optgroup label="Secondary College">
+                                        <option value="JSS 1–3">Junior Secondary (JSS 1 – 3)</option>
+                                        <option value="SSS 1–3">Senior Secondary (SSS 1 – 3)</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+                            <div id="payRouteNotice" class="bill-account-alert border mb-2 d-none"></div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-bold mb-1" for="payFor">Paying for</label>
+                                <select id="payFor" class="form-select form-control-portal"><option value="fees" selected>School fees (term bill)</option></select>
+                            </div>
+                            <div class="row g-2 mb-2" id="payTermRow">
+                                <div class="col-6">
+                                    <label class="form-label small fw-bold mb-1" for="payTerm">Term</label>
+                                    <select id="payTerm" class="form-select form-control-portal" required>
+                                        <option value="" selected disabled>-- Select term --</option>
+                                        <option value="1st Term">1st Term</option>
+                                        <option value="2nd Term">2nd Term</option>
+                                        <option value="3rd Term">3rd Term</option>
+                                    </select>
+                                </div>
+                                <div class="col-6" id="payTypeWrap">
+                                    <label class="form-label small fw-bold mb-1" for="payStudentType">Student Type</label>
+                                    <select id="payStudentType" class="form-select form-control-portal" required>
+                                        <option value="" selected disabled>-- Select --</option>
+                                        <option value="Returning Student">Returning Student</option>
+                                        <option value="New Entry">New Entry</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div id="payFeeHint" class="alert py-2 small mb-2 d-none" role="status"></div>
+                            <div class="row g-2 mb-2">
+                                <div class="col-6">
+                                    <label class="form-label small fw-bold mb-1" for="payAmount">Amount Paid (&#8358;)</label>
+                                    <input type="number" id="payAmount" class="form-control form-control-portal" inputmode="numeric" min="1" step="1" placeholder="e.g. 385000" required>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small fw-bold mb-1" for="payDate">Date of Payment</label>
+                                    <input type="date" id="payDate" class="form-control form-control-portal" required>
+                                </div>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-bold mb-1" for="payReference">Bank Reference / Depositor Name</label>
+                                <input type="text" id="payReference" class="form-control form-control-portal" placeholder="Name on the transfer or reference number" maxlength="80" autocomplete="off" required>
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <label class="form-label small fw-bold mb-1" for="payPassport">Child's Passport (photo)</label>
+                                    <input type="file" id="payPassport" class="form-control form-control-sm" accept="image/*" required>
+                                    <img id="payPassportPreview" class="d-none mt-2 rounded border" style="width: 64px; height: 64px; object-fit: cover;" alt="Passport preview">
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label small fw-bold mb-1" for="payReceipt">Payment Receipt</label>
+                                    <input type="file" id="payReceipt" class="form-control form-control-sm" accept="image/*" required>
+                                    <div class="small text-muted mt-1">Photo or screenshot only</div>
+                                </div>
+                            </div>
+                            <div class="small text-muted mb-3">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Upload limit: <strong>1 MB per file</strong>. Photos are shrunk automatically. The receipt must be a photo or screenshot (PDF is not accepted).
+                            </div>
+                            <div id="payProgressWrap" class="d-none mb-2">
+                                <div class="progress" style="height: 8px;">
+                                    <div id="payProgressBar" class="progress-bar" role="progressbar" style="width: 0%; background-color: var(--gold-accent);"></div>
+                                </div>
+                                <div id="payProgressText" class="small text-muted mt-1"></div>
+                            </div>
+                            <button type="submit" class="btn btn-portal-gold w-100 py-2 fw-bold" id="btnSubmitPayment">
+                                <i class="bi bi-cloud-arrow-up me-1"></i> Submit for Verification
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <!-- OTHER TERMLY ACTIVITIES & OPTIONAL CHARGES -->
+                <div class="col-lg-12" id="optionalChargesWrap">
+                    <div class="portal-card">
+                        <div class="portal-card-header justify-content-between">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-stars text-warning"></i>
+                                <span>Other Termly Activities &amp; Optional Charges</span>
+                            </div>
+                        </div>
+                        <div class="p-3 p-md-4">
+                            <p class="small text-muted mb-3">Tick what you are interested in and send an enquiry. Nothing here is a payment until the school confirms the amount and sends it to your ledger below.</p>
+                            <div id="catalogArea" class="mb-3"><div class="small text-muted">Loading items...</div></div>
+                            <form id="formItemEnquiry" novalidate>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-md-5"><label class="form-label small fw-bold mb-1" for="ocChild">Student's full name</label><input type="text" id="ocChild" class="form-control form-control-portal" maxlength="100" autocomplete="off" placeholder="e.g. Ayomide Adebayo"></div>
+                                    <div class="col-md-4"><label class="form-label small fw-bold mb-1" for="ocClass">Class</label><select id="ocClass" class="form-select form-control-portal"></select></div>
+                                    <div class="col-md-3"><label class="form-label small fw-bold mb-1" for="ocTerm">Term</label><select id="ocTerm" class="form-select form-control-portal"><option value="1st Term">1st Term</option><option value="2nd Term">2nd Term</option><option value="3rd Term">3rd Term</option></select></div>
+                                </div>
+                                <label class="form-label small fw-bold mb-1" for="ocNotes">Anything the school should know (optional)</label>
+                                <textarea id="ocNotes" class="form-control form-control-portal mb-2" rows="2" maxlength="500"></textarea>
+                                <div class="small text-muted mb-2" id="ocSummary">No items selected.</div>
+                                <div id="ocAlert" class="alert d-none py-2 small" role="status"></div>
+                                <button type="submit" class="btn btn-warning fw-bold" id="btnItemEnquiry">Send Enquiry</button>
+                            </form>
+                            <div id="myItemEnquiries" class="mt-3"></div>
+                            <div class="mt-4 p-3 border rounded">
+                                <div class="fw-bold mb-1"><i class="bi bi-telephone me-1"></i>Enquiry contacts</div>
+                                <div class="small text-muted mb-2" id="contactMsg"></div>
+                                <div id="contactList"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- STEP 5: PERSONAL PAYMENT HISTORY LEDGER -->
+                <div class="col-lg-12">
+                    <div class="portal-card">
+                        <div class="portal-card-header justify-content-between">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-clock-history text-warning"></i>
+                                <span>My Payment Verification Ledger</span>
+                            </div>
+                            <span class="badge bg-light text-secondary border fw-semibold" id="parentRecordCount">0 Records</span>
+                        </div>
+                        <p class="text-muted small mb-3">
+                            Real-time approval status for all payments submitted under this account.
+                        </p>
+                        <div id="balanceNoticeArea"></div>
+                        <div id="chargesArea" class="mb-3"></div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Student Name</th>
+                                        <th>Class Level</th>
+                                        <th>Account Paid</th>
+                                        <th>Term</th>
+                                        <th>Session</th>
+                                        <th>Student Type</th>
+                                        <th>Status</th>
+                                        <th>Admin Remarks</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="parentPaymentsTableBody">
+                                    <tr>
+                                        <td colspan="9" class="text-center py-4 text-muted">No payment submissions found under this account.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <!-- Footer -->
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-copy">&copy; <span data-copyright-year>2026</span> Tulip Spring Schools. All rights reserved.</div>
+            <div class="footer-security small text-muted"><i class="bi bi-shield-lock-fill" aria-hidden="true"></i><span>Secured via Firebase Cloud Infrastructure</span></div>
+        </div>
+    </footer>
+    <!-- ======================================================= -->
+    <!-- OFFICIAL SESSION BILL BREAKDOWN & PRINT MODAL           -->
+    <!-- ======================================================= -->
+    <div class="modal fade" id="billBreakdownModal" tabindex="-1" aria-labelledby="billBreakdownModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
+                
+                <!-- Modal Top Action Bar -->
+                <div class="modal-header text-white" style="background-color: var(--nav-bg);">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-receipt-cutoff text-warning fs-5"></i>
+                        <h6 class="modal-title fw-bold m-0" id="billBreakdownModalLabel" style="font-family: 'Cinzel', serif;">
+                            Official Fee Schedule & Invoice
+                        </h6>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <!-- Modal Body: 3-Column Symmetrical Counterbalance Letterhead + Itemized Invoice -->
+                <div class="modal-body p-4 bg-white" id="billModalPrintArea">
+                    
+                    <!-- 1. OFFICIAL INSTITUTIONAL LETTERHEAD -->
+                    <div class="official-letterhead">
+                        <!-- 3-Column Grid: Left Column (80px), Center Column (1fr), Right Column (80px) -->
+                        <div class="letterhead-top-grid">
+                            <!-- Left Column: Anchored Crest Logo -->
+                            <div class="letterhead-logo-col">
+                                <img src="images/logo-full.png" alt="Tulip Spring School Crest" class="letterhead-logo" onerror="this.style.opacity='0'">
+                            </div>
+                            
+                            <!-- Center Column: True Mathematically Centered Institutional Identity -->
+                            <div class="letterhead-center-col">
+                                <h1 class="letterhead-school-name">TULIP SPRING SCHOOLS</h1>
+                                <div class="letterhead-levels">Creche &bull; Nursery &bull; Primary &bull; College</div>
+                                <div class="letterhead-motto">&ldquo;Raising Excellent Future Leaders&rdquo;</div>
+                                <div class="letterhead-digital">
+                                    Website: www.tulipspringschool.com &nbsp;|&nbsp; Email: tulipspringschool@gmail.com
+                                </div>
+                            </div>
+                            
+                            <!-- Right Column: Invisible Symmetrical Counterbalance Spacer -->
+                            <div class="letterhead-spacer-col" aria-hidden="true"></div>
+                        </div>
+                        
+                        <!-- Dual Accent Rule Bar (Navy & Crimson) -->
+                        <div class="letterhead-dual-bar"></div>
+                        
+                        <!-- Full Address and Contact Details Block -->
+                        <div class="letterhead-address-bar">
+                            <div><strong>ADDRESS:</strong> 14th Street Unity Estate & 4b Cooperative Villa Road, Badore Ajah, Lagos State</div>
+                            <div><strong>TEL:</strong> 08023833408, 07042530187</div>
+                        </div>
+                    </div>
+                    <!-- 2. DOCUMENT TITLE & METADATA GRID -->
+                    <div class="doc-title-banner">
+                        <h5 class="doc-title-text">OFFICIAL SESSION FEE SCHEDULE & BURSARY INVOICE</h5>
+                    </div>
+                    <div class="doc-meta-grid">
+                        <div class="doc-meta-item">
+                            <span class="text-muted">Academic Session:</span> <strong data-active-session>2026/2027</strong>
+                        </div>
+                        <div class="doc-meta-item">
+                            <span class="text-muted">Academic Term:</span> <strong id="modalDocTerm">1st Term</strong>
+                        </div>
+                        <div class="doc-meta-item">
+                            <span class="text-muted">Target Class:</span> <strong id="modalDocClass">Primary 1 – 3</strong>
+                        </div>
+                        <div class="doc-meta-item">
+                            <span class="text-muted">Enrollment Status:</span> <strong id="modalDocStatus">New Entry</strong>
+                        </div>
+                        <div class="doc-meta-item">
+                            <span class="text-muted">Date Generated:</span> <strong id="modalDocDate">--</strong>
+                        </div>
+                        <div class="doc-meta-item">
+                            <span class="text-muted">Invoice Ref:</span> <strong id="modalDocRef">TSS-BILL-2026</strong>
+                        </div>
+                    </div>
+                    <!-- 3. DESIGNATED BANK ACCOUNT NOTICE -->
+                    <div class="bill-account-alert mb-3" id="modalAccountNotice">
+                        <!-- Populated dynamically -->
+                    </div>
+                    <!-- 4. ITEMIZED BREAKDOWN TABLE -->
+                    <div class="table-responsive mb-3">
+                        <table class="table table-bordered align-middle mb-0" id="modalBillTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 6%">#</th>
+                                    <th style="width: 54%">Fee Line Item Description</th>
+                                    <th style="width: 20%">Fee Category</th>
+                                    <th style="width: 20%" class="text-end">Amount (₦)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="modalBillItemsTbody">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- 5. TOTAL PAYABLE BOX -->
+                    <div class="total-bill-box d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                        <div>
+                            <div class="small fw-bold text-muted text-uppercase" id="modalTotalLabel">Total Payable Amount</div>
+                            <small class="text-muted" id="modalTotalSubtext">Includes all official mandatory curriculum and operational fees</small>
+                        </div>
+                        <div class="text-end">
+                            <span class="total-amount-display" id="modalTotalAmount">₦0.00</span>
+                        </div>
+                    </div>
+                    <!-- 6. OFFICIAL PAYMENT INSTRUCTIONS & BURSARY ENDORSEMENT -->
+                    <div class="p-3 bg-light rounded border mb-3" style="font-size: 0.8rem;">
+                        <strong><i class="bi bi-shield-exclamation me-1 text-warning"></i> Official Bursary Payment Instructions:</strong>
+                        <ul class="mb-0 ps-3 mt-1 text-muted">
+                            <li>All payments must be made strictly via bank transfer or direct deposit into the designated school bank account stated above. Cash payments are strictly prohibited.</li>
+                            <li>Always quote the <strong>Student's Full Name</strong> as the payment transfer reference / narration.</li>
+                            <li>Upload the transfer receipt to this portal immediately to generate your official bursary verification clearance.</li>
+                        </ul>
+                    </div>
+                    <div class="bursary-endorsement-box">
+                        <div>
+                            <div class="fw-bold text-dark">Tulip Spring Schools Bursary & Accounts</div>
+                            <div class="text-muted small">Authorized Clearance & Finance Section</div>
+                            <div class="mt-3" style="border-top: 1px solid #475569; width: 180px; padding-top: 2px;">
+                                <small class="text-muted">Authorized Signature & Stamp</small>
+                            </div>
+                        </div>
+                        <div class="bursary-seal-placeholder">
+                            TSS Bursary<br>Clearance<br>Verified
+                        </div>
+                    </div>
+                </div>
+                <!-- Modal Footer Actions -->
+                <div class="modal-footer bg-light border-top d-flex justify-content-between">
+                    <button type="button" class="btn btn-outline-secondary fw-bold" id="btnPrintBill">
+                        <i class="bi bi-printer me-1"></i> Print / Save Official Invoice
+                    </button>
+                    <div class="d-flex gap-2 flex-wrap justify-content-end">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-portal-gold fw-bold px-3" id="btnProceedToPaymentFromModal">
+                            <i class="bi bi-arrow-right-circle me-1"></i> Proceed to Pay for this Class
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Parent Authentication Modal (Sign In & Register) -->
+    <div class="modal fade" id="authModal" tabindex="-1" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
+                
+                <div class="modal-header text-white" style="background-color: var(--nav-bg);">
+                    <h5 class="modal-title fw-bold" style="font-family: 'Cinzel', serif;">Parent Account Access</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4 bg-white">
+                    <div id="authAlert" class="alert alert-danger d-none py-2 small" role="alert"></div>
+                    <div id="authSuccessAlert" class="alert alert-success d-none py-2 small" role="alert"></div>
+                    <div class="d-flex border-bottom mb-3" id="authTabsBar">
+                        <button class="auth-tab-btn active flex-fill text-center" id="tabBtnLogin" type="button">
+                            Sign In
+                        </button>
+                        <button class="auth-tab-btn flex-fill text-center" id="tabBtnRegister" type="button">
+                            Create Account
+                        </button>
+                    </div>
+                    <!-- Sign In Form -->
+                    <form id="formSignIn">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Email Address</label>
+                            <input type="email" id="signInEmail" class="form-control form-control-portal" placeholder="e.g. adebayo@gmail.com" required autocomplete="username">
+                        </div>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label class="form-label small fw-bold mb-0">Password</label>
+                                <a href="#" id="linkForgotPassword" class="small text-decoration-none" style="color: var(--gold-accent);">Forgot?</a>
+                            </div>
+                            <div class="input-group">
+                                <input type="password" id="signInPassword" class="form-control form-control-portal" placeholder="••••••••" required autocomplete="current-password">
+                                <button class="btn btn-toggle-eye" type="button" id="btnToggleSignInPass" aria-label="Toggle password visibility">
+                                    <i class="bi bi-eye" id="iconSignInPass"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="chkRememberMe" checked>
+                            <label class="form-check-label small text-muted" for="chkRememberMe">
+                                Keep me signed in on this device
+                            </label>
+                        </div>
+                        <button type="submit" class="btn btn-portal-gold w-100 py-2 fw-bold" id="btnSubmitSignIn">
+                            Sign In to Portal
+                        </button>
+                    </form>
+                    <!-- Forgot Password Panel -->
+                    <form id="formForgot" class="d-none" novalidate>
+                        <p class="small text-muted mb-3">
+                            Enter the email you registered with. If an account exists for it, we will send a link to set a new password.
+                        </p>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold" for="forgotEmail">Email Address</label>
+                            <input type="email" id="forgotEmail" class="form-control form-control-portal" placeholder="e.g. adebayo@gmail.com" required autocomplete="username">
+                        </div>
+                        <button type="submit" class="btn btn-portal-gold w-100 py-2 fw-bold" id="btnSubmitForgot">
+                            Send Reset Link
+                        </button>
+                        <button type="button" class="btn btn-link w-100 small mt-2 text-decoration-none" id="btnBackToSignIn" style="color: var(--gold-accent);">
+                            &larr; Back to Sign In
+                        </button>
+                    </form>
+                    <!-- Create Account Form -->
+                    <form id="formRegister" class="d-none">
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold">Parent Full Name</label>
+                            <input type="text" id="regFullName" class="form-control form-control-portal" placeholder="e.g. Mr. & Mrs. Adebayo" required autocomplete="name">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold">Phone Number (WhatsApp)</label>
+                            <input type="tel" id="regPhone" class="form-control form-control-portal" placeholder="e.g. 08012345678" required autocomplete="tel">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold">Email Address</label>
+                            <input type="email" id="regEmail" class="form-control form-control-portal" placeholder="e.g. adebayo@gmail.com" required autocomplete="email">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold">Create Password</label>
+                            <div class="input-group">
+                                <input type="password" id="regPassword" class="form-control form-control-portal" placeholder="Min. 6 characters" minlength="6" required autocomplete="new-password">
+                                <button class="btn btn-toggle-eye" type="button" id="btnToggleRegPass" aria-label="Toggle password visibility">
+                                    <i class="bi bi-eye" id="iconRegPass"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Confirm New Password</label>
+                            <div class="input-group">
+                                <input type="password" id="regConfirmPassword" class="form-control form-control-portal" placeholder="Re-type your password" minlength="6" required autocomplete="new-password">
+                                <button class="btn btn-toggle-eye" type="button" id="btnToggleRegConfirmPass" aria-label="Toggle password visibility">
+                                    <i class="bi bi-eye" id="iconRegConfirmPass"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-portal-gold w-100 py-2 fw-bold" id="btnSubmitRegister">
+                            Register Account
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Firebase SDK v11.10.0 ES Modules -->
+<script src="script/script4.js" defer></script>
+</body>
+</html>

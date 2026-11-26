@@ -1,0 +1,402 @@
+html.auth-checking #mainApp, html.auth-checking [data-auth-protected] { display: none !important; }
+
+        :root {
+            --nav-bg: #0A1128;
+            --nav-sub-bg: #070D1E;
+            --gold-accent: #D97706;
+            --gold-light: #FBBF24;
+            --bg-page: #F8FAFC;
+            --card-border: #E2E8F0;
+            --text-dark: #0F172A;
+            --text-muted: #64748B;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            color: var(--text-dark);
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Top Navigation Bar (Image 1) */
+        .portal-header {
+            background-color: var(--nav-bg);
+            padding: 14px 2rem 10px 2rem;
+        }
+        .portal-brand {
+            font-family: 'Cinzel', Georgia, serif;
+            font-weight: 700;
+            font-size: 1.45rem;
+            color: #FFFFFF;
+            letter-spacing: 0.5px;
+            text-decoration: none;
+        }
+        .admin-email-text {
+            color: var(--gold-light);
+            font-size: 0.88rem;
+            font-weight: 500;
+            margin-right: 1.25rem;
+        }
+        .btn-signout {
+            background-color: #FFFFFF;
+            color: var(--nav-bg);
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 6px 18px;
+            transition: all 0.2s ease;
+        }
+        .btn-signout:hover {
+            background-color: #F1F5F9;
+            color: #000000;
+        }
+
+        /* Gold Horizontal Divider */
+        .nav-gold-divider {
+            height: 2px;
+            background-color: var(--gold-accent);
+            width: 100%;
+        }
+
+        /* Subnav Tabs (Image 1) */
+        .subnav-container {
+            background-color: var(--nav-sub-bg);
+            padding: 0 2rem;
+        }
+        .portal-tabs {
+            display: flex;
+            gap: 1.5rem;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            border: none;
+        }
+        .portal-tab-btn {
+            background: transparent;
+            border: none;
+            color: #94A3B8;
+            font-size: 0.92rem;
+            font-weight: 600;
+            padding: 12px 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+        .portal-tab-btn:hover {
+            color: #E2E8F0;
+        }
+        .portal-tab-btn.active {
+            color: var(--gold-light);
+            border-bottom: 3px solid var(--gold-accent);
+            background-color: rgba(255, 255, 255, 0.03);
+        }
+
+        /* Stat Cards (Image 2) */
+        .stat-card {
+            background: #FFFFFF;
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 1.25rem 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+            height: 100%;
+        }
+        .stat-card-title {
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+        }
+        .stat-card-value {
+            font-size: 1.85rem;
+            font-weight: 700;
+            line-height: 1.1;
+            margin: 0;
+        }
+        .val-total { color: #0F172A; }
+        .val-pending { color: #EAB308; }
+        .val-closed { color: #16A34A; }
+
+        /* Filter Box (Image 2) */
+        .filter-card {
+            background: #FFFFFF;
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+        .filter-input, .filter-select {
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 0.5rem 0.85rem;
+            font-size: 0.9rem;
+            color: #334155;
+        }
+        .filter-input:focus, .filter-select:focus {
+            border-color: #94A3B8;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(226, 232, 240, 0.8);
+        }
+
+        /* Table Card (Image 2) */
+        .table-card {
+            background: #FFFFFF;
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+        }
+        .custom-table {
+            width: 100%;
+            margin-bottom: 0;
+            border-collapse: collapse;
+        }
+        .custom-table th {
+            font-weight: 700;
+            font-size: 0.88rem;
+            color: #0F172A;
+            padding: 1rem 1.25rem;
+            background: #FFFFFF;
+            border-bottom: 1px solid var(--card-border);
+        }
+        .custom-table td {
+            padding: 1rem 1.25rem;
+            font-size: 0.9rem;
+            vertical-align: middle;
+            border-bottom: 1px solid #F1F5F9;
+        }
+
+        /* UI Badges & Action Buttons (Image 2) */
+        .class-pill {
+            background: #FFFFFF;
+            border: 1px solid var(--card-border);
+            border-radius: 6px;
+            padding: 3px 10px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: #334155;
+            display: inline-block;
+        }
+        .btn-phone-action {
+            background: #FFFFFF;
+            border: 1px solid #CBD5E1;
+            color: #64748B;
+            border-radius: 6px;
+            padding: 4px 9px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: all 0.15s ease;
+        }
+        .btn-phone-action:hover {
+            background: #F8FAFC;
+            color: #334155;
+        }
+        .btn-whatsapp-action {
+            background: #FFFFFF;
+            border: 1px solid #10B981;
+            color: #059669;
+            border-radius: 6px;
+            padding: 4px 9px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: all 0.15s ease;
+        }
+        .btn-whatsapp-action:hover {
+            background: #ECFDF5;
+            color: #047857;
+        }
+        .status-badge {
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-weight: 700;
+            font-size: 0.72rem;
+            letter-spacing: 0.4px;
+            display: inline-block;
+        }
+        .status-new, .status-pending { background-color: #D1FAE5; color: #065F46; }
+        .status-contacted { background-color: #DBEAFE; color: #1E40AF; }
+        .status-completed { background-color: #D1FAE5; color: #065F46; }
+        .status-rejected { background-color: #FEE2E2; color: #991B1B; }
+
+        .btn-view-action {
+            background-color: #1E293B;
+            color: #FFFFFF;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.82rem;
+            padding: 6px 14px;
+            transition: all 0.15s ease;
+        }
+        .btn-view-action:hover {
+            background-color: #0F172A;
+            color: #FFFFFF;
+        }
+        .btn-trash-action {
+            background-color: #FFFFFF;
+            border: 1px solid #FCA5A5;
+            color: #DC2626;
+            border-radius: 6px;
+            padding: 5px 9px;
+            font-size: 0.82rem;
+            transition: all 0.15s ease;
+        }
+        .btn-trash-action:hover {
+            background-color: #FEF2F2;
+            color: #B91C1C;
+        }
+        .proof-img {
+            max-height: 220px;
+            object-fit: contain;
+            border-radius: 8px;
+            border: 1px solid var(--card-border);
+        }
+            /* ---- Session Bills & Outstanding Balance ---- */
+        .bill-pill { display:inline-block; padding:3px 10px; border-radius:20px; font-size:.72rem; font-weight:700; letter-spacing:.4px; }
+        .bill-pill.draft { background:#FEF3C7; color:#92400E; }
+        .bill-pill.published { background:#D1FAE5; color:#065F46; }
+        .bill-pill.none { background:#E5E7EB; color:#374151; }
+        .bill-pill.pending { background:#FEF3C7; color:#92400E; }
+        .bill-pill.partial { background:#DBEAFE; color:#1E40AF; }
+        .bill-pill.paid { background:#D1FAE5; color:#065F46; }
+        .bill-pill.cancelled { background:#FEE2E2; color:#991B1B; }
+        .bill-total-line { display:flex; justify-content:space-between; font-weight:700; padding:2px 0; }
+        #balanceConfirmModal { z-index: 1065; }
+        .modal-backdrop + .modal-backdrop { z-index: 1060; }
+
+        /* Footer (matches portal.html desktop layout) */
+        footer {
+            margin-top: auto;
+            background: #FFFFFF;
+            border-top: 1px solid var(--card-border);
+            padding: 1.25rem 2rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        .footer-inner {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem 1.5rem;
+            flex-wrap: wrap;
+        }
+        .footer-copy,
+        .footer-security {
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+        .footer-security {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+        }
+
+        /* ==========================================================
+           MOBILE RESPONSIVE ENHANCEMENTS
+           (Added last so it refines the styles above. Desktop look is
+            kept; changes target tablets and phones.)
+           ========================================================== */
+
+        /* ---- Global safety nets ---- */
+        html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+        body { overflow-wrap: break-word; -webkit-tap-highlight-color: transparent; }
+        main { min-width: 0; }
+
+        /* Tabs are a horizontal strip from md up; below md they live in the off-canvas drawer. */
+
+        /* ---- Tablets & below (<= 991px) ---- */
+        @media (max-width: 991.98px) {
+            .portal-header { padding: 12px 16px 10px; }
+            .portal-tab-btn { min-height: 48px; font-size: 0.9rem; }
+
+            .table-responsive { -webkit-overflow-scrolling: touch; }
+            .custom-table { min-width: 680px; }
+            .custom-table th { padding: 0.75rem 0.85rem; white-space: nowrap; }
+            .custom-table td { padding: 0.75rem 0.85rem; }
+        }
+
+        /* ---- Touch screens / small widths: bigger controls, no iOS zoom-on-focus ---- */
+        @media (max-width: 991.98px), (pointer: coarse) {
+            .filter-input, .filter-select,
+            main .form-control, main .form-select,
+            .modal .form-control, .modal .form-select { font-size: 16px !important; min-height: 44px; }
+            main textarea.form-control, .modal textarea.form-control { min-height: 88px; }
+            .btn-phone-action, .btn-whatsapp-action { min-width: 40px; min-height: 40px; font-size: 1rem; }
+            .btn-view-action, .btn-trash-action { min-height: 40px; }
+            #btnTogglePass { min-width: 44px; min-height: 44px; }
+        }
+
+        /* ---- Phones & small tablets (<= 767px) ---- */
+        @media (max-width: 767.98px) {
+            #mainApp { padding: 1rem 0.75rem 1.5rem !important; }
+
+            .stat-card-value { font-size: 1.5rem; }
+            .filter-card { margin-bottom: 1rem; }
+            .settings-wrap .stat-card { padding: 1.1rem !important; }
+
+            /* Footer: strictly centered stack on phones */
+            footer { padding: 1rem; text-align: center; }
+            .footer-inner {
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                text-align: center;
+                gap: 0.75rem;
+            }
+            .footer-copy,
+            .footer-security {
+                width: 100%;
+                text-align: center;
+            }
+            .footer-security {
+                justify-content: center;
+                align-items: center;
+            }
+            .footer-security i,
+            .footer-security span {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+            }
+        }
+
+        /* ---- Small phones (<= 575px) ---- */
+        @media (max-width: 575.98px) {
+            /* Header: brand on top, email + Sign out on a second row */
+            .portal-header { flex-wrap: wrap; row-gap: 8px; }
+            .portal-brand { font-size: 1.15rem; }
+            #authSection { width: 100%; justify-content: space-between; }
+            #authSection:empty { display: none; }
+            .admin-email-text { margin-right: 0.75rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.8rem; }
+            .btn-signout { min-height: 40px; flex-shrink: 0; }
+
+            /* Session Bills buttons: full width, easy to tap */
+            #btnBillDraft, #btnBillReview, #btnBillPublish { flex: 1 1 100%; }
+            #btnBillAll { flex: 1 1 100%; margin-left: 0 !important; text-align: center; }
+
+            /* Pop-ups: big editors fill the screen like an app page */
+            .modal-fullscreen-sm-down .modal-content { border-radius: 0 !important; }
+            .modal-dialog:not(.modal-fullscreen-sm-down) { margin: 0.75rem; }
+            .modal-body.p-4 { padding: 1rem !important; }
+            .modal-footer .btn { flex: 1 1 auto; }
+            .modal .table-responsive table { min-width: 560px; }
+        }
+
+        @media (max-width: 480px) {
+            .modal-body .detail-grid > * { grid-column: 1 / -1; }   /* detail pairs stack on very narrow phones */
+            .stat-card-value { font-size: 1.35rem; }
+        }
