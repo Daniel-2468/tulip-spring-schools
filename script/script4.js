@@ -185,7 +185,7 @@
             if (term === "2nd Term" || term === "3rd Term") {
                 statusReturningRadio.checked = true;
                 statusNewRadio.disabled = true;
-                termStatusNotice.innerHTML = `<i class="bi bi-info-circle me-1 text-primary"></i> <strong>${term}</strong> covers core operational fees (Tuition, Maintenance, and School Events).`;
+                termStatusNotice.innerHTML = `<i class="bi bi-info-circle me-1 text-primary"></i> <strong>${escapeHtml(term)}</strong> covers core operational fees (Tuition, Maintenance, and School Events).`;
             } else {
                 statusNewRadio.disabled = false;
                 termStatusNotice.innerHTML = `<i class="bi bi-info-circle me-1"></i> New Entry includes starter packs (Uniforms & P.E. wears).`;
@@ -435,7 +435,7 @@
                 cardCollegeAccount.classList.add("dimmed");
                 badgeCollegeActive.classList.add("d-none");
                 bankRoutingStatus.className = "badge bg-primary text-white small";
-                bankRoutingStatus.innerHTML = `<i class="bi bi-check-circle me-1"></i> Active for ${className} (Primary Account)`;
+                bankRoutingStatus.innerHTML = `<i class="bi bi-check-circle me-1"></i> Active for ${escapeHtml(className)} (Primary Account)`;
             } else if (accountType === "College") {
                 cardCollegeAccount.classList.add("active-highlight");
                 cardCollegeAccount.classList.remove("dimmed");
@@ -444,7 +444,7 @@
                 cardPrimaryAccount.classList.add("dimmed");
                 badgePrimaryActive.classList.add("d-none");
                 bankRoutingStatus.className = "badge bg-warning text-dark small";
-                bankRoutingStatus.innerHTML = `<i class="bi bi-check-circle me-1"></i> Active for ${className} (College Account)`;
+                bankRoutingStatus.innerHTML = `<i class="bi bi-check-circle me-1"></i> Active for ${escapeHtml(className)} (College Account)`;
             } else {
                 cardPrimaryAccount.classList.remove("active-highlight", "dimmed");
                 cardCollegeAccount.classList.remove("active-highlight", "dimmed");
@@ -566,7 +566,7 @@
                 document.getElementById("btnHeaderSignIn").addEventListener("click", () => {
                     clearAlerts();
                     resetAllEyeToggles();
-                    authModal.show();
+                    openAuthModal();
                 });
                 if (unsubscribePayments) {
                     unsubscribePayments();
@@ -592,8 +592,21 @@
             document.getElementById("btnOpenAuthModalCard").addEventListener("click", () => {
                 clearAlerts();
                 resetAllEyeToggles();
-                authModal.show();
+                openAuthModal();
             });
+        }
+        // Opens the access box: "Create account" first, unless this parent has signed in on this device before.
+        const RETURNING_PARENT_KEY = "ts_returning_parent";
+        function isReturningParent() {
+            try { return !!(localStorage.getItem(RETURNING_PARENT_KEY) || localStorage.getItem(REMEMBER_EMAIL_KEY)); }
+            catch (e) { return false; }
+        }
+        function markReturningParent() {
+            try { localStorage.setItem(RETURNING_PARENT_KEY, "1"); } catch (e) { /* ignore */ }
+        }
+        function openAuthModal() {
+            if (isReturningParent()) switchToSignInTab(); else switchToRegisterTab();
+            authModal.show();
         }
         // Modal Tab Toggle
         tabBtnLogin.addEventListener("click", () => { switchToSignInTab(); clearAlerts(); });
@@ -619,7 +632,7 @@
         document.getElementById("btnOpenAuthModal").addEventListener("click", () => {
             clearAlerts();
             resetAllEyeToggles();
-            authModal.show();
+            openAuthModal();
         });
         function setupPasswordToggle(buttonId, inputId, iconId) {
             const btn = document.getElementById(buttonId);
@@ -661,13 +674,19 @@
             const submitBtn = document.getElementById("btnSubmitSignIn");
             try {
                 clearAlerts();
+                if (isOffline()) {
+                    authAlert.textContent = AUTH_MSG.offline;
+                    authAlert.classList.remove("d-none");
+                    return;
+                }
                 submitBtn.disabled = true;
                 submitBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Signing in...`;
                 await setPersistence(auth, chkRememberMe.checked ? browserLocalPersistence : browserSessionPersistence);
                 await signInWithEmailAndPassword(auth, email, password);
                 rememberEmail(email, chkRememberMe.checked);
+                markReturningParent();
             } catch (err) {
-                authAlert.textContent = formatAuthError();
+                authAlert.textContent = formatAuthError(err, "signin");
                 authAlert.classList.remove("d-none");
             } finally {
                 submitBtn.disabled = false;
@@ -701,11 +720,14 @@
                 document.getElementById("regPassword").focus();
                 return;
             }
+            if (isOffline()) {
+                authAlert.textContent = AUTH_MSG.offline;
+                authAlert.classList.remove("d-none");
+                return;
+            }
             try {
                 submitBtn.disabled = true;
                 submitBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Creating Account...`;
-                // Silent v3 token, then the existing Firebase Auth + parent record flow.
-                const recaptchaToken = await getRecaptchaToken('parent_register');
                 const cred = await createUserWithEmailAndPassword(auth, email, password);
                 if (cred.user) {
                     await updateProfile(cred.user, { displayName: fullName });
@@ -714,9 +736,7 @@
                             fullName: fullName,
                             phone: phone,
                             email: email,
-                            createdAt: serverTimestamp(),
-                            recaptchaToken: recaptchaToken,
-                            recaptchaAction: 'parent_register'
+                            createdAt: serverTimestamp()
                         });
                     } catch (dbErr) {
                         console.warn("Could not save parent document.");
@@ -734,7 +754,7 @@
                 `;
                 authSuccessAlert.classList.remove("d-none");
             } catch (err) {
-                authAlert.textContent = formatAuthError();
+                authAlert.textContent = formatAuthError(err, "register");
                 authAlert.classList.remove("d-none");
             } finally {
                 submitBtn.disabled = false;
@@ -772,7 +792,7 @@
             try {
                 await sendPasswordResetEmail(auth, email);
             } catch (err) {
-                authAlert.textContent = "Authentication failed. Please check your connection and try again.";
+                authAlert.textContent = formatAuthError(err, "reset");
                 authAlert.classList.remove("d-none");
                 btn.disabled = false;
                 btn.textContent = "Send Reset Link";
@@ -1000,7 +1020,7 @@
             const fee = expectedFee();
             if (fee === null) { payFeeHint.className = "alert py-2 small mb-2 d-none"; return; }
             const first = payTerm.value === "1st Term", paid = Number(payAmount.value);
-            let html = `Fee for ${payTerm.value}${first ? " (" + payStudentType.value + ")" : ""}, session ${activeSession || ""}: <strong>₦${fee.toLocaleString()}</strong>`;
+            let html = `Fee for ${escapeHtml(payTerm.value)}${first ? " (" + escapeHtml(payStudentType.value) + ")" : ""}, session ${escapeHtml(activeSession || "")}: <strong>₦${fee.toLocaleString()}</strong>`;
             let cls = "alert-light border";
             if (Number.isFinite(paid) && paid > 0) {
                 if (paid < fee) { cls = "alert-warning"; html += `<br>You are paying <strong>₦${(fee - paid).toLocaleString()}</strong> less than the full fee. The school will record the balance.`; }
@@ -1182,8 +1202,37 @@
             authAlert.classList.add("d-none");
             authSuccessAlert.classList.add("d-none");
         }
-        function formatAuthError() {
-            return "Authentication failed. Please check your connection and try again.";
+        // Login / sign-up messages. One shared message for "wrong password" and "no such account"
+        // on purpose: it stops strangers from discovering which emails are registered.
+        const AUTH_MSG = {
+            offline: "No internet connection. Please check your network and try again.",
+            badLogin: "Incorrect email or password. New here? Tap Create Account.",
+            badEmail: "Please enter a valid email address.",
+            tooMany: "Too many attempts. Please wait a few minutes and try again.",
+            disabled: "This account has been disabled. Please contact the school.",
+            emailUsed: "This email already has an account. Please sign in instead.",
+            weakPassword: "Password is too weak. Use at least 6 characters.",
+            generic: "Something went wrong. Please try again."
+        };
+        function isOffline() { return typeof navigator !== "undefined" && navigator.onLine === false; }
+        function formatAuthError(err, mode) {
+            const code = (err && err.code) || "";
+            if (code === "auth/network-request-failed" || isOffline()) return AUTH_MSG.offline;
+            switch (code) {
+                case "auth/invalid-email":
+                case "auth/missing-email": return AUTH_MSG.badEmail;
+                case "auth/too-many-requests": return AUTH_MSG.tooMany;
+                case "auth/user-disabled": return AUTH_MSG.disabled;
+            }
+            if (mode === "signin") {
+                if (["auth/invalid-credential", "auth/invalid-login-credentials", "auth/wrong-password",
+                     "auth/user-not-found", "auth/missing-password"].includes(code)) return AUTH_MSG.badLogin;
+            }
+            if (mode === "register") {
+                if (code === "auth/email-already-in-use") return AUTH_MSG.emailUsed;
+                if (code === "auth/weak-password") return AUTH_MSG.weakPassword;
+            }
+            return AUTH_MSG.generic;
         }
         function escapeHtml(str) {
             return String(str).replace(/[&<>"']/g, match => ({
@@ -1231,9 +1280,9 @@
             if (i.locationDependent) tags.push("Dependent on location");
             if (i.needsConfirmation || price === null) tags.push("Subject to administrative confirmation");
             const sel = ocSelected[i.id];
-            return `<div class="oc-item d-flex align-items-center gap-2 py-2 border-bottom"><input class="form-check-input mt-0 oc-check" type="checkbox" data-id="${i.id}" id="oc_${i.id}" ${sel ? "checked" : ""}>
-                <label class="flex-fill" for="oc_${i.id}"><span class="fw-semibold">${escapeHtml(i.name)}</span><span class="d-block small text-muted">${escapeHtml(tags.join(" · "))}</span></label>
-                ${i.billing === "item" ? `<input type="number" min="1" max="20" value="${sel || 1}" class="form-control form-control-sm oc-qty" style="width:68px" data-id="${i.id}" aria-label="Quantity">` : ""}
+            return `<div class="oc-item d-flex align-items-center gap-2 py-2 border-bottom"><input class="form-check-input mt-0 oc-check" type="checkbox" data-id="${escapeHtml(i.id)}" id="oc_${escapeHtml(i.id)}" ${sel ? "checked" : ""}>
+                <label class="flex-fill" for="oc_${escapeHtml(i.id)}"><span class="fw-semibold">${escapeHtml(i.name)}</span><span class="d-block small text-muted">${escapeHtml(tags.join(" · "))}</span></label>
+                ${i.billing === "item" ? `<input type="number" min="1" max="20" value="${sel || 1}" class="form-control form-control-sm oc-qty" style="width:68px" data-id="${escapeHtml(i.id)}" aria-label="Quantity">` : ""}
                 <span class="fw-bold text-nowrap">${price || "—"}</span></div>`;
         }
         function renderCatalog() {
@@ -1252,7 +1301,7 @@
         function renderMyEnquiries() {
             const el = document.getElementById("myItemEnquiries");
             const rows = myEnquiries.slice().sort((a, b) => ((b.createdAt && b.createdAt.toMillis && b.createdAt.toMillis()) || Infinity) - ((a.createdAt && a.createdAt.toMillis && a.createdAt.toMillis()) || Infinity));
-            el.innerHTML = rows.length ? `<div class="fw-bold small mb-2">My enquiries</div>` + rows.map(e => `<div class="border rounded p-2 mb-2 small"><div class="d-flex justify-content-between gap-2"><span>${e.createdAt && e.createdAt.toDate ? e.createdAt.toDate().toLocaleDateString() : ""} · ${escapeHtml(e.childName)} · ${(e.items || []).map(i => escapeHtml(i.name) + " × " + i.qty).join(", ")}</span><span class="chg-pill ${["completed", "payment_verified"].includes(e.status) ? "done" : (["pending_review", "under_review", "awaiting_payment"].includes(e.status) ? "wait" : "")}">${(ENQ_LABEL[e.status] || e.status).toUpperCase()}</span></div>
+            el.innerHTML = rows.length ? `<div class="fw-bold small mb-2">My enquiries</div>` + rows.map(e => `<div class="border rounded p-2 mb-2 small"><div class="d-flex justify-content-between gap-2"><span>${e.createdAt && e.createdAt.toDate ? e.createdAt.toDate().toLocaleDateString() : ""} · ${escapeHtml(e.childName)} · ${(e.items || []).map(i => escapeHtml(i.name) + " × " + escapeHtml(i.qty)).join(", ")}</span><span class="chg-pill ${["completed", "payment_verified"].includes(e.status) ? "done" : (["pending_review", "under_review", "awaiting_payment"].includes(e.status) ? "wait" : "")}">${escapeHtml((ENQ_LABEL[e.status] || e.status).toUpperCase())}</span></div>
                 ${e.adminRemarks ? `<div class="text-muted mt-1">School: “${escapeHtml(e.adminRemarks)}”</div>` : ""}</div>`).join("") : "";
         }
         async function submitItemEnquiry(ev) {
@@ -1292,20 +1341,20 @@
             if (!rows.length) { area.innerHTML = ""; return; }
             area.innerHTML = `<div class="fw-bold mb-2 mt-1"><i class="bi bi-receipt me-1"></i>ADDITIONAL FEES &amp; ACTIVITY CHARGES</div>` + rows.map(c => { const [lbl, cls] = chargeStatus(c);
                 return `<div class="chg-card"><div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2"><span class="chg-pill ${cls}">${lbl}</span><span class="small text-muted">${escapeHtml(c.childName)} · ${escapeHtml(c.classInterest || "")} · ${escapeHtml(c.term || "")} · ${escapeHtml(c.session || "")}</span></div>
-                    ${(c.items || []).map(i => `<div class="d-flex justify-content-between small"><span>${escapeHtml(i.name)} × ${i.qty}</span><span>${fmtN(i.lineTotal)}</span></div>`).join("")}
+                    ${(c.items || []).map(i => `<div class="d-flex justify-content-between small"><span>${escapeHtml(i.name)} × ${escapeHtml(i.qty)}</span><span>${fmtN(i.lineTotal)}</span></div>`).join("")}
                     <div class="d-flex justify-content-between small mt-1"><span>Confirmed amount</span><strong>${fmtN(c.confirmedAmount)}</strong></div>
                     ${Number(c.additionalBalance) > 0 ? `<div class="d-flex justify-content-between small"><span>Additional balance</span><strong>${fmtN(c.additionalBalance)}</strong></div>` : ""}
                     <div class="small text-muted mt-2">Total payable</div><div class="chg-amt">${fmtN(c.totalPayable)}</div>
                     <div class="small text-muted">Paid so far ${fmtN(c.paidAmount)} · Remaining <strong>${fmtN(c.remainingAmount)}</strong></div>
                     ${c.adminRemarks ? `<div class="mt-2 small"><span class="fw-bold">Message from Administration:</span> <span class="fst-italic">“${escapeHtml(c.adminRemarks)}”</span></div>` : ""}
                     <div class="small text-muted mt-2">Approved: ${c.approvedAt && c.approvedAt.toDate ? c.approvedAt.toDate().toLocaleString() : "N/A"}</div>
-                    ${Number(c.remainingAmount) > 0 ? `<button class="btn btn-sm btn-primary mt-2" data-pay="${c.id}">Pay this charge</button>` : ""}</div>`; }).join("");
+                    ${Number(c.remainingAmount) > 0 ? `<button class="btn btn-sm btn-primary mt-2" data-pay="${escapeHtml(c.id)}">Pay this charge</button>` : ""}</div>`; }).join("");
         }
         // "Paying for" choice on the existing payment form (reuses the same upload + verification workflow)
         function updatePayForOptions() {
             const cur = payFor.value;
             payFor.innerHTML = '<option value="fees">School fees (term bill)</option>' + chargesList.filter(c => ["awaiting_payment", "payment_verified"].includes(c.status) && Number(c.remainingAmount) > 0)
-                .map(c => `<option value="${c.id}">Additional charge: ${escapeHtml((c.items || []).map(i => i.name).join(", ").slice(0, 60))} (${fmtN(c.remainingAmount)})</option>`).join("");
+                .map(c => `<option value="${escapeHtml(c.id)}">Additional charge: ${escapeHtml((c.items || []).map(i => i.name).join(", ").slice(0, 60))} (${fmtN(c.remainingAmount)})</option>`).join("");
             payFor.value = [...payFor.options].some(o => o.value === cur) ? cur : "fees";
         }
         function chargeRemaining(id) { const c = chargesList.find(x => x.id === id); return c ? Number(c.remainingAmount) : null; }
@@ -1341,7 +1390,7 @@
             const open = lagosOpen();
             document.getElementById("contactMsg").textContent = open ? "Our enquiry lines are open now (7:00 AM – 5:00 PM WAT)." : "Enquiry contacts are available from 7:00 AM to 5:00 PM WAT (Africa/Lagos). Please come back during those hours.";
             document.getElementById("contactList").innerHTML = CONTACTS.map(([n, w]) => `<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 py-1"><span class="fw-semibold">${n}</span><span class="d-flex gap-2">` +
-                (open ? `<a class="btn btn-sm btn-outline-success" href="tel:+${w}">Call</a><a class="btn btn-sm btn-success" href="https://wa.me/${w}" target="_blank" rel="noopener">WhatsApp</a>`
+                (open ? `<a class="btn btn-sm btn-outline-success" href="tel:+${w}">Call</a><a class="btn btn-sm btn-success" href="https://wa.me/${w}" target="_blank" rel="noopener noreferrer">WhatsApp</a>`
                       : `<button class="btn btn-sm btn-outline-secondary" disabled>Call</button><button class="btn btn-sm btn-secondary" disabled>WhatsApp</button>`) + `</span></div>`).join("");
         }
         renderContacts(); setInterval(renderContacts, 30000);
