@@ -380,51 +380,9 @@
         startSlider();
       }
 
-      // ==========================================
-      // reCAPTCHA v3 HELPER (invisible / zero friction)
-      // Resolves a token silently. If the library is blocked, offline or slow,
-      // an empty token is returned so legitimate enquiries are never held up.
-      // ==========================================
-      const RECAPTCHA_SITE_KEY = '6LcU0zMuAAAAAJoxXyVZ5e5kNWQi3y99oARzkba8';
+      
 
-      function getRecaptchaToken(action) {
-        return new Promise(function (resolve) {
-          const recaptcha = window.grecaptcha;
-          if (!recaptcha || typeof recaptcha.ready !== 'function' ||
-              typeof recaptcha.execute !== 'function') {
-            resolve('');
-            return;
-          }
-
-          let finished = false;
-          const timer = setTimeout(function () { finish(''); }, 8000);
-
-          function finish(token) {
-            if (finished) return;
-            finished = true;
-            clearTimeout(timer);
-            resolve(token || '');
-          }
-
-          try {
-            recaptcha.ready(function () {
-              try {
-                const result = recaptcha.execute(RECAPTCHA_SITE_KEY, { action: action });
-                if (result && typeof result.then === 'function') {
-                  result.then(finish).catch(function () { finish(''); });
-                } else {
-                  finish('');
-                }
-              } catch (err) {
-                finish('');
-              }
-            });
-          } catch (err) {
-            finish('');
-          }
-        });
-      }
-
+      
       // ==========================================
       // 4. ADMISSIONS ENQUIRY FORM → WHATSAPP
       //    One handler: live input cleaning, validation, submit.

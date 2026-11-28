@@ -674,43 +674,10 @@
                 submitBtn.innerHTML = `Sign In to Portal`;
             }
         });
-        // Invisible reCAPTCHA v3: resolve a token without ever showing a challenge.
-        // Blocked, offline or slow library => empty token and submission continues.
-        const RECAPTCHA_SITE_KEY = '6LcU0zMuAAAAAJoxXyVZ5e5kNWQi3y99oARzkba8';
-        function getRecaptchaToken(action) {
-            return new Promise((resolve) => {
-                const recaptcha = window.grecaptcha;
-                if (!recaptcha || typeof recaptcha.ready !== 'function' ||
-                    typeof recaptcha.execute !== 'function') {
-                    resolve('');
-                    return;
-                }
-                let finished = false;
-                const timer = setTimeout(() => finish(''), 8000);
-                function finish(token) {
-                    if (finished) return;
-                    finished = true;
-                    clearTimeout(timer);
-                    resolve(token || '');
-                }
-                try {
-                    recaptcha.ready(() => {
-                        try {
-                            const result = recaptcha.execute(RECAPTCHA_SITE_KEY, { action });
-                            if (result && typeof result.then === 'function') {
-                                result.then(finish).catch(() => finish(''));
-                            } else {
-                                finish('');
-                            }
-                        } catch (err) {
-                            finish('');
-                        }
-                    });
-                } catch (err) {
-                    finish('');
-                }
-            });
-        }
+       
+
+        
+        
         // Register Form Submission
         formRegister.addEventListener("submit", async (e) => {
             e.preventDefault();
