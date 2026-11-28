@@ -1,19 +1,26 @@
-/* Extracted from admin.html — embedded application logic. */
-
-tailwind.config = {
-            corePlugins: { preflight: false },
-            safelist: ['translate-x-0', 'opacity-100', 'overflow-hidden'],
-            theme: { extend: {} }
-        };
-
-  (async function () {
-    const { initializeApp } = await import("https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js");
-    const { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } = await import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js");
-    const { getFirestore, collection, doc, getDoc, setDoc, updateDoc, deleteDoc, query, orderBy, onSnapshot, writeBatch, runTransaction, arrayUnion, serverTimestamp } = await import("https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js");
-        document.documentElement.classList.add("auth-checking");
-        
-        
-        
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+        import { 
+            getAuth, 
+            signInWithEmailAndPassword, 
+            signOut, 
+            onAuthStateChanged 
+        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+        import { 
+            getFirestore, 
+            collection, 
+            doc, 
+            getDoc, 
+            setDoc, 
+            updateDoc, 
+            deleteDoc, 
+            query, 
+            orderBy, 
+            onSnapshot,
+            writeBatch,
+            runTransaction,
+            arrayUnion,
+            serverTimestamp 
+        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
         // Project Firebase Config
         const firebaseConfig = {
@@ -30,81 +37,6 @@ tailwind.config = {
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        // ---------- Safe DOM rendering (static templates + text/attribute values only) ----------
-        const SAFE_URL_PROTOCOLS = ["http:", "https:", "mailto:", "tel:"];
-        function safeUrl(value) {
-            const v = String(value == null ? "" : value).trim();
-            if (!v) return "#";
-            if (/^data:image\/(?:jpeg|png|gif);base64,[A-Za-z0-9+/=]+$/i.test(v)) return v;
-            try {
-                const parsed = new URL(v, window.location.href);
-                if (SAFE_URL_PROTOCOLS.includes(parsed.protocol)) return v;
-            } catch (_) { /* fall through */ }
-            return "#";
-        }
-        function html(strings, ...values) {
-            const tokens = values.map((_, i) => "\uE000" + i + "\uE001");
-            const markup = strings.reduce((out, part, i) => out + part + (i < tokens.length ? tokens[i] : ""), "");
-            const template = document.createElement("template");
-            template.innerHTML = markup; // STATIC markup + opaque tokens only; never dynamic data
-            const tokenRe = /\uE000(\d+)\uE001/g;
-            const attrValue = v => (v instanceof Node ? (v.textContent || "") : String(v == null ? "" : v));
-            template.content.querySelectorAll("*").forEach(node => {
-                Array.from(node.attributes).forEach(attr => {
-                    if (attr.value.indexOf("\uE000") === -1) return;
-                    const replaced = attr.value.replace(tokenRe, (_, i) => attrValue(values[Number(i)]));
-                    node.setAttribute(attr.name, /^(href|src|action|formaction|xlink:href|data|poster)$/i.test(attr.name) ? safeUrl(replaced) : replaced);
-                });
-            });
-            const walker = document.createTreeWalker(template.content, NodeFilter.SHOW_TEXT);
-            const textNodes = [];
-            while (walker.nextNode()) textNodes.push(walker.currentNode);
-            textNodes.forEach(node => {
-                const value = node.nodeValue;
-                if (value.indexOf("\uE000") === -1) return;
-                const frag = document.createDocumentFragment();
-                const pieces = value.split(tokenRe);
-                for (let i = 0; i < pieces.length; i += 2) {
-                    if (pieces[i]) frag.appendChild(document.createTextNode(pieces[i]));
-                    if (i + 1 < pieces.length) {
-                        const v = values[Number(pieces[i + 1])];
-                        if (v instanceof Node) frag.appendChild(v);
-                        else frag.appendChild(document.createTextNode(v == null ? "" : String(v)));
-                    }
-                }
-                node.parentNode.replaceChild(frag, node);
-            });
-            return template.content;
-        }
-        function render(target, strings, ...values) { target.replaceChildren(html(strings, ...values)); }
-        function friendlyWriteError(error) {
-            const code = (error && error.code) || "";
-            if (code === "permission-denied") return "You do not have permission to make this change. Please sign in again and retry.";
-            if (code === "unavailable" || code === "deadline-exceeded" || code === "network-request-failed") return "The connection dropped. Please check your network and try again.";
-            if (code === "resource-exhausted") return "The system is busy right now. Please try again in a moment.";
-            if (code === "invalid-argument" || code === "failed-precondition") return "That change could not be accepted. Please review the details and try again.";
-            return "That change could not be saved. Please try again.";
-        }
-
-        // Busy-state helpers: disable, show a spinner, and restore the original label in finally.
-        function startBusy(btn, label) {
-            if (!btn || btn.disabled) return false;
-            btn.disabled = true;
-            const original = document.createDocumentFragment();
-            while (btn.firstChild) original.appendChild(btn.firstChild);
-            btn._busyOriginal = original;
-            const spinner = document.createElement("span");
-            spinner.className = "spinner-border spinner-border-sm me-2";
-            btn.replaceChildren(spinner, document.createTextNode(label));
-            return true;
-        }
-        function endBusy(btn) {
-            if (!btn) return;
-            btn.disabled = false;
-            if (btn._busyOriginal) btn.replaceChildren(btn._busyOriginal);
-            delete btn._busyOriginal;
-        }
-
         // App Containers & Elements
         const mainApp = document.getElementById("mainApp");
         const authSection = document.getElementById("authSection");
@@ -113,20 +45,43 @@ tailwind.config = {
         let currentEnquiries = [];
         let currentPayments = [];
 
+        // Footer copyright year: follows the "Footer Copyright Year" setting (settings/global),
+        // the same as index.html and portal.html. Empty/"auto" = the current year, so it
+        // changes by itself every new year.
+        const YEAR_CACHE_KEY = "ts_copyright_year";
+        function applyCopyrightYear(value) {
+            const year = /^\d{4}$/.test(value || "") ? value : String(new Date().getFullYear());
+            document.querySelectorAll("[data-copyright-year]").forEach(el => { el.textContent = year; });
+        }
+        try { applyCopyrightYear(localStorage.getItem(YEAR_CACHE_KEY)); } catch (e) { applyCopyrightYear(""); }
+
+        let unsubscribeYearSync = null;
+        function startCopyrightYearSync() {
+            if (unsubscribeYearSync) return;
+            unsubscribeYearSync = onSnapshot(doc(db, "settings", "global"), (docSnap) => {
+                if (!docSnap.exists()) return;
+                const yearSetting = docSnap.data().copyrightYear || "auto";
+                applyCopyrightYear(yearSetting);
+                try { localStorage.setItem(YEAR_CACHE_KEY, yearSetting); } catch (e) { /* ignore */ }
+            }, () => {
+                unsubscribeYearSync = null; // try again after sign-in
+                console.warn("Could not sync the copyright year (showing last known value).");
+            });
+        }
+        startCopyrightYearSync();
+
         // Auth State Listener
-        let authRedirecting = false;
         onAuthStateChanged(auth, async (user) => {
-            if (authRedirecting) return;
             if (user && user.uid === PRIMARY_ADMIN_UID) {
-                document.documentElement.classList.remove("auth-checking");
                 loginModal.hide();
                 mainApp.style.display = "block";
-
+                startCopyrightYearSync();
+                
                 // Matches Image 1 top right: email in gold + white sign out button
-                render(authSection, `
-                    <span class="admin-email-text">${user.email}</span>
+                authSection.innerHTML = `
+                    <span class="admin-email-text">${escapeHtml(user.email)}</span>
                     <button class="btn btn-signout" id="btnSignOut">Sign out</button>
-                `);
+                `;
                 document.getElementById("btnSignOut").addEventListener("click", () => signOut(auth));
 
                 // Load Data & Settings
@@ -135,26 +90,10 @@ tailwind.config = {
                 initBills();
                 initAdminExtras();
             } else {
-                if (user) {
-                    authRedirecting = true;
-                    await signOut(auth);
-                    window.location.replace("access.html");
-                    return;
-                }
+                if (user) await signOut(auth);
                 mainApp.style.display = "none";
-                authSection.replaceChildren();
-                let hasIntent = false;
-                try {
-                    hasIntent = sessionStorage.getItem("ts_admin_intent") === "1";
-                    if (hasIntent) sessionStorage.removeItem("ts_admin_intent");
-                } catch (e) { /* storage blocked: treat as a direct visit */ }
-                if (hasIntent) {
-                    document.documentElement.classList.remove("auth-checking");
-                    loginModal.show();
-                } else {
-                    window.location.replace("access.html");
-                    return;
-                }
+                authSection.innerHTML = "";
+                loginModal.show();
             }
         });
 
@@ -167,47 +106,41 @@ tailwind.config = {
             input.type = show ? "text" : "password";
             icon.className = show ? "bi bi-eye-slash" : "bi bi-eye";
         });
-        function getLoginErrorMessage(error) {
-            const code = error && error.code;
-            if (code === "auth/network-request-failed") {
-                return "Authentication failed. Please check your connection and try again.";
+
+        // Translate Firebase auth errors into safe, user-friendly copy.
+        // Raw Firebase errors (error.message) are never written to the DOM.
+        function getFriendlyAuthError(error) {
+            switch (error && error.code) {
+                case "auth/network-request-failed":
+                    return "Connect to the internet to have Access";
+                case "auth/invalid-credential":
+                case "auth/wrong-password":
+                case "auth/user-not-found":
+                    return "Invalid email or password. Please try again.";
+                case "auth/too-many-requests":
+                    return "Too many failed attempts. Please try again later.";
+                default:
+                    return "Authentication failed. Please check your connection and try again.";
             }
-            if (
-                code === "auth/invalid-credential" ||
-                code === "auth/wrong-password" ||
-                code === "auth/user-not-found"
-            ) {
-                return "Invalid email or password. Please try again.";
-            }
-            if (code === "auth/too-many-requests") {
-                return "Too many failed attempts. Please try again later.";
-            }
-            return "Authentication failed. Please check your connection and try again.";
         }
 
         document.getElementById("loginForm").addEventListener("submit", async (e) => {
             e.preventDefault();
-            const form = document.getElementById("loginForm");
-            const btn = form.querySelector('[type="submit"]');
-            if (btn.disabled) return;
             const email = document.getElementById("loginEmail").value.trim();
             const password = document.getElementById("loginPassword").value;
             const alertEl = document.getElementById("loginAlert");
 
-            startBusy(btn, "Signing In...");
             try {
                 alertEl.classList.add("d-none");
                 const cred = await signInWithEmailAndPassword(auth, email, password);
                 if (cred.user.uid !== PRIMARY_ADMIN_UID) {
                     await signOut(auth);
-                    throw new Error("Unauthorized account.");
+                    throw new Error("Unauthorized account. Only designated admin UID can enter.");
                 }
                 try { if (document.getElementById("chkRememberAdmin").checked) localStorage.setItem(ADMIN_EMAIL_KEY, email); else localStorage.removeItem(ADMIN_EMAIL_KEY); } catch (_) {}
             } catch (err) {
-                alertEl.textContent = getLoginErrorMessage(err);
+                alertEl.textContent = getFriendlyAuthError(err);
                 alertEl.classList.remove("d-none");
-            } finally {
-                endBusy(btn);
             }
         });
 
@@ -226,8 +159,8 @@ tailwind.config = {
                 currentPayments = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
                 renderPayments();
             }, (err) => {
-                console.warn("Payments listener failed", err && err.code ? err.code : "");
-                render(document.getElementById("paymentsTableBody"), `<tr><td colspan="8" class="text-center py-4 text-danger">Could not load payments. Please try again later.</td></tr>`);
+                console.error("Payments listener error:", err);
+                document.getElementById("paymentsTableBody").innerHTML = `<tr><td colspan="8" class="text-center py-4 text-danger">Could not load payments: ${escapeHtml(err.code || err.message)}</td></tr>`;
             });
         }
 
@@ -254,44 +187,42 @@ tailwind.config = {
 
             const tbody = document.getElementById("enquiriesTableBody");
             if (filtered.length === 0) {
-                render(tbody, `<tr><td colspan="6" class="text-center py-4 text-muted">No admission enquiries found.</td></tr>`);
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">No admission enquiries found.</td></tr>`;
                 return;
             }
 
-            const rows = document.createDocumentFragment();
-            filtered.forEach(item => {
+            tbody.innerHTML = filtered.map(item => {
                 const dateStr = item.createdAt ? new Date(item.createdAt.toDate ? item.createdAt.toDate() : item.createdAt).toLocaleDateString() : 'N/A';
                 const status = item.status || 'pending';
                 const statusText = status === 'pending' ? 'NEW' : status.toUpperCase();
                 const statusClass = status === 'pending' ? 'status-new' : (status === 'contacted' ? 'status-contacted' : 'status-completed');
                 const cleanPhone = (item.phone || '').replace(/[^0-9]/g, '');
 
-                rows.appendChild(html`
+                return `
                     <tr>
                         <td class="text-muted small">${dateStr}</td>
-                        <td class="fw-semibold text-dark">${item.parentName || 'N/A'}</td>
-                        <td><span class="class-pill">${item.classInterest || 'General'}</span></td>
+                        <td class="fw-semibold text-dark">${escapeHtml(item.parentName || 'N/A')}</td>
+                        <td><span class="class-pill">${escapeHtml(item.classInterest || 'General')}</span></td>
                         <td>
-                            <div class="flex w-full flex-wrap gap-2 sm:flex-nowrap">
-                                <a href="tel:${item.phone}" class="btn-phone-action w-full sm:w-auto" title="Call Parent"><i class="bi bi-telephone"></i></a>
-                                <a href="https://wa.me/${cleanPhone}" target="_blank" rel="noopener noreferrer" class="btn-whatsapp-action w-full sm:w-auto" title="WhatsApp Chat"><i class="bi bi-whatsapp"></i></a>
+                            <div class="d-flex gap-1">
+                                <a href="tel:${item.phone}" class="btn-phone-action" title="Call Parent"><i class="bi bi-telephone"></i></a>
+                                <a href="https://wa.me/${cleanPhone}" target="_blank" class="btn-whatsapp-action" title="WhatsApp Chat"><i class="bi bi-whatsapp"></i></a>
                             </div>
                         </td>
                         <td><span class="status-badge ${statusClass}">${statusText}</span></td>
                         <td class="text-end">
-                            <button class="btn btn-view-action me-1 btn-view-enq w-full sm:w-auto" data-id="${item.id}">View Details</button>
-                            <button class="btn btn-trash-action btn-del-enq w-full sm:w-auto" data-id="${item.id}" title="Delete Record"><i class="bi bi-trash"></i></button>
+                            <button class="btn btn-view-action me-1 btn-view-enq" data-id="${item.id}">View Details</button>
+                            <button class="btn btn-trash-action btn-del-enq" data-id="${item.id}" title="Delete Record"><i class="bi bi-trash"></i></button>
                         </td>
                     </tr>
-                `);
-            });
-            tbody.replaceChildren(rows);
+                `;
+            }).join("");
 
             document.querySelectorAll(".btn-view-enq").forEach(btn => {
                 btn.addEventListener("click", () => openEnquiryModal(btn.dataset.id));
             });
             document.querySelectorAll(".btn-del-enq").forEach(btn => {
-                btn.addEventListener("click", () => deleteEnquiry(btn.dataset.id, btn));
+                btn.addEventListener("click", () => deleteEnquiry(btn.dataset.id));
             });
         }
 
@@ -317,35 +248,30 @@ tailwind.config = {
 
             const tbody = document.getElementById("paymentsTableBody");
             if (filtered.length === 0) {
-                render(tbody, `<tr><td colspan="8" class="text-center py-4 text-muted">No payment verification submissions found.</td></tr>`);
+                tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-muted">No payment verification submissions found.</td></tr>`;
                 return;
             }
 
-            const rows = document.createDocumentFragment();
-            filtered.forEach(item => {
+            tbody.innerHTML = filtered.map(item => {
                 const dateStr = item.createdAt ? new Date(item.createdAt.toDate ? item.createdAt.toDate() : item.createdAt).toLocaleDateString() : 'N/A';
                 const status = item.status || 'pending';
                 const statusClass = status === 'pending' ? 'status-new' : (status === 'approved' ? 'status-completed' : 'status-rejected');
-                const termCell = item.chargeId ? 'Additional charge' : item.term
-                    ? html`${item.term}<br><span class="text-muted">${item.studentType || ''}</span>`
-                    : '—';
 
-                rows.appendChild(html`
+                return `
                     <tr>
                         <td class="text-muted small">${dateStr}</td>
-                        <td class="fw-bold text-dark">${item.childName || 'N/A'}</td>
-                        <td>${item.parentName || 'N/A'}</td>
-                        <td><span class="class-pill">${item.accountType || 'Primary'}</span></td>
-                        <td>${item.classInterest || 'N/A'}</td>
-                        <td class="small">${termCell}</td>
-                        <td><span class="status-badge ${statusClass}">${status.toUpperCase()}</span></td>
+                        <td class="fw-bold text-dark">${escapeHtml(item.childName || 'N/A')}</td>
+                        <td>${escapeHtml(item.parentName || 'N/A')}</td>
+                        <td><span class="class-pill">${escapeHtml(item.accountType || 'Primary')}</span></td>
+                        <td>${escapeHtml(item.classInterest || 'N/A')}</td>
+                        <td class="small">${item.chargeId ? 'Additional charge' : item.term ? escapeHtml(item.term) + '<br><span class="text-muted">' + escapeHtml(item.studentType || '') + '</span>' : '—'}</td>
+                        <td><span class="status-badge ${statusClass}">${escapeHtml(status.toUpperCase())}</span></td>
                         <td class="text-end">
-                            <button class="btn btn-view-action btn-review-pay w-full sm:w-auto" data-id="${item.id}">Review Proof</button>
+                            <button class="btn btn-view-action btn-review-pay" data-id="${item.id}">Review Proof</button>
                         </td>
                     </tr>
-                `);
-            });
-            tbody.replaceChildren(rows);
+                `;
+            }).join("");
 
             document.querySelectorAll(".btn-review-pay").forEach(btn => {
                 btn.addEventListener("click", () => openPaymentModal(btn.dataset.id));
@@ -358,68 +284,48 @@ tailwind.config = {
             if (!item) return;
 
             const modalBody = document.getElementById("enquiryModalBody");
-            render(modalBody, `
-                <div class="mb-2"><strong>Parent Name:</strong> ${item.parentName || 'N/A'}</div>
-                <div class="mb-2"><strong>Email Address:</strong> ${item.email || 'N/A'}</div>
-                <div class="mb-2"><strong>Phone Number:</strong> ${item.phone || 'N/A'}</div>
-                <div class="mb-2"><strong>Class Interest:</strong> ${item.classInterest || 'N/A'}</div>
+            modalBody.innerHTML = `
+                <div class="mb-2"><strong>Parent Name:</strong> ${escapeHtml(item.parentName || 'N/A')}</div>
+                <div class="mb-2"><strong>Email Address:</strong> ${escapeHtml(item.email || 'N/A')}</div>
+                <div class="mb-2"><strong>Phone Number:</strong> ${escapeHtml(item.phone || 'N/A')}</div>
+                <div class="mb-2"><strong>Class Interest:</strong> ${escapeHtml(item.classInterest || 'N/A')}</div>
                 <div class="mb-3">
                     <strong>Message:</strong>
-                    <div class="p-2 bg-light rounded mt-1 border text-secondary">${item.message || 'No additional message provided.'}</div>
+                    <div class="p-2 bg-light rounded mt-1 border text-secondary">${escapeHtml(item.message || 'No additional message provided.')}</div>
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-bold small">Enquiry Status</label>
                     <select id="modalEnquiryStatus" class="form-select filter-select">
-                        <option value="pending">Pending (New)</option>
-                        <option value="contacted">Contacted</option>
-                        <option value="completed">Completed</option>
+                        <option value="pending" ${item.status === 'pending' ? 'selected' : ''}>Pending (New)</option>
+                        <option value="contacted" ${item.status === 'contacted' ? 'selected' : ''}>Contacted</option>
+                        <option value="completed" ${item.status === 'completed' ? 'selected' : ''}>Completed</option>
                     </select>
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-bold small">Internal Admin Notes</label>
-                    <textarea id="modalEnquiryNotes" class="form-control filter-input" rows="3" placeholder="Add follow-up notes...">${item.notes || ''}</textarea>
+                    <textarea id="modalEnquiryNotes" class="form-control filter-input" rows="3" placeholder="Add follow-up notes...">${escapeHtml(item.notes || '')}</textarea>
                 </div>
-                <button class="btn btn-view-action w-full w-100 py-2 fw-bold" id="btnSaveEnquiryModal">Save Enquiry Updates</button>
-            `);
-            document.getElementById("modalEnquiryStatus").value = item.status || 'pending';
+                <button class="btn btn-view-action w-100 py-2 fw-bold" id="btnSaveEnquiryModal">Save Enquiry Updates</button>
+            `;
 
             const modal = new bootstrap.Modal(document.getElementById("enquiryModal"));
             modal.show();
 
             document.getElementById("btnSaveEnquiryModal").onclick = async () => {
-                const btn = document.getElementById("btnSaveEnquiryModal");
-                if (btn.disabled) return;
                 const newStatus = document.getElementById("modalEnquiryStatus").value;
                 const newNotes = document.getElementById("modalEnquiryNotes").value;
-                startBusy(btn, "Saving...");
-                try {
-                    await updateDoc(doc(db, "enquiries", id), {
-                        status: newStatus,
-                        notes: newNotes,
-                        updatedAt: serverTimestamp()
-                    });
-                    modal.hide();
-                } catch (err) {
-                    console.warn("Could not save enquiry failed", err && err.code ? err.code : "");
-                    toast(friendlyWriteError(err), "danger");
-                } finally {
-                    endBusy(btn);
-                }
+                await updateDoc(doc(db, "enquiries", id), {
+                    status: newStatus,
+                    notes: newNotes,
+                    updatedAt: serverTimestamp()
+                });
+                modal.hide();
             };
         }
 
-        async function deleteEnquiry(id, btn) {
-            if (btn && btn.disabled) return;
-            if (btn) startBusy(btn, "Deleting...");
-            try {
-                if (confirm("Are you sure you want to permanently delete this enquiry record?")) {
-                    await deleteDoc(doc(db, "enquiries", id));
-                }
-            } catch (err) {
-                console.warn("Could not delete enquiry failed", err && err.code ? err.code : "");
-                toast(friendlyWriteError(err), "danger");
-            } finally {
-                endBusy(btn);
+        async function deleteEnquiry(id) {
+            if (confirm("Are you sure you want to permanently delete this enquiry record?")) {
+                await deleteDoc(doc(db, "enquiries", id));
             }
         }
 
@@ -443,51 +349,50 @@ tailwind.config = {
 
             const balBlocks = balanceBlocks(item);
             const modalBody = document.getElementById("paymentModalBody");
-            render(modalBody, `
-                <div class="mb-3 grid w-full grid-cols-1 gap-3 md:grid-cols-2">
-                    <div class="min-w-0 text-center">
+            modalBody.innerHTML = `
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6 text-center">
                         <div class="text-muted small fw-bold mb-1">Student Passport Photograph</div>
                         <img id="proofPassportImg" src="${NO_IMG}Loading..." class="proof-img w-100" alt="Student Passport">
                     </div>
-                    <div class="min-w-0 text-center">
+                    <div class="col-md-6 text-center">
                         <div class="text-muted small fw-bold mb-1">Bank Payment Receipt Proof</div>
                         <img id="proofReceiptImg" src="${NO_IMG}Loading..." class="proof-img w-100" alt="Payment Receipt">
                         <button type="button" id="btnViewReceiptFull" class="btn btn-sm btn-outline-secondary w-100 mt-2 d-none"><i class="bi bi-box-arrow-up-right me-1"></i> View Full File</button>
                     </div>
                 </div>
-                <div class="detail-grid mb-3 grid w-full grid-cols-2 gap-2 rounded border bg-light p-3 sm:grid-cols-3 md:p-4 lg:grid-cols-5">
-                    <div class="min-w-0"><strong>Child Name:</strong> ${item.childName || 'N/A'}</div>
-                    <div class="min-w-0"><strong>Class Level:</strong> ${item.classInterest || 'N/A'}</div>
-                    <div class="min-w-0"><strong>Parent:</strong> ${item.parentName || 'N/A'}</div>
-                    <div class="min-w-0"><strong>Account:</strong> ${item.accountType || 'Primary'}</div>
-                    <div class="min-w-0"><strong>Amount Paid:</strong> ${naira(item.amountPaid)}</div>
-                    <div class="min-w-0"><strong>Full Bill:</strong> ${naira(item.expectedAmount)}</div>
-                    <div class="min-w-0"><strong>Payment Date:</strong> ${item.paymentDate || 'N/A'}</div>
-                    <div class="min-w-0"><strong>Session:</strong> ${item.session || 'N/A'}</div>
-                    <div class="min-w-0"><strong>Term:</strong> ${item.term || 'N/A'}</div>
-                    <div class="min-w-0"><strong>Student Type:</strong> ${item.studentType || 'N/A'}</div>
-                    ${item.term && Number(item.expectedAmount) > Number(item.amountPaid) ? html`<div class="col-span-full"><span class="text-danger fw-bold">Short by ${naira(item.expectedAmount - item.amountPaid)} compared with the full fee.</span></div>` : ''}
-                    <div class="col-span-full"><strong>Bank Ref / Depositor:</strong> ${item.bankReference || 'N/A'}</div>
-                    ${dupCount > 0 ? html`<div class="col-span-full"><span class="text-danger fw-bold"><i class="bi bi-exclamation-triangle-fill me-1"></i>This exact receipt picture appears in ${dupCount} other submission(s). Check before approving.</span></div>` : ''}
+                <div class="row g-2 mb-3 bg-light p-3 rounded border">
+                    <div class="col-12 col-md-6"><strong>Child Name:</strong> ${escapeHtml(item.childName || 'N/A')}</div>
+                    <div class="col-12 col-md-6"><strong>Class Level:</strong> ${escapeHtml(item.classInterest || 'N/A')}</div>
+                    <div class="col-12 col-md-6"><strong>Parent:</strong> ${escapeHtml(item.parentName || 'N/A')}</div>
+                    <div class="col-12 col-md-6"><strong>Account:</strong> ${escapeHtml(item.accountType || 'Primary')}</div>
+                    <div class="col-12 col-md-6"><strong>Amount Paid:</strong> ${naira(item.amountPaid)}</div>
+                    <div class="col-12 col-md-6"><strong>Full Bill:</strong> ${naira(item.expectedAmount)}</div>
+                    <div class="col-12 col-md-6"><strong>Payment Date:</strong> ${escapeHtml(item.paymentDate || 'N/A')}</div>
+                    <div class="col-12 col-md-6"><strong>Session:</strong> ${escapeHtml(item.session || 'N/A')}</div>
+                    <div class="col-12 col-md-6"><strong>Term:</strong> ${escapeHtml(item.term || 'N/A')}</div>
+                    <div class="col-12 col-md-6"><strong>Student Type:</strong> ${escapeHtml(item.studentType || 'N/A')}</div>
+                    ${item.term && Number(item.expectedAmount) > Number(item.amountPaid) ? `<div class="col-12"><span class="text-danger fw-bold">Short by ${naira(item.expectedAmount - item.amountPaid)} compared with the full fee.</span></div>` : ''}
+                    <div class="col-12"><strong>Bank Ref / Depositor:</strong> ${escapeHtml(item.bankReference || 'N/A')}</div>
+                    ${dupCount > 0 ? `<div class="col-12"><span class="text-danger fw-bold"><i class="bi bi-exclamation-triangle-fill me-1"></i>This exact receipt picture appears in ${dupCount} other submission(s). Check before approving.</span></div>` : ''}
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-bold small">Verification Status</label>
                     <select id="modalPaymentStatus" class="form-select filter-select">
-                        <option value="pending">Pending Verification</option>
-                        <option value="approved">Approved</option>
-                        <option value="rejected">Rejected</option>
+                        <option value="pending" ${item.status === 'pending' ? 'selected' : ''}>Pending Verification</option>
+                        <option value="approved" ${item.status === 'approved' ? 'selected' : ''}>Approved</option>
+                        <option value="rejected" ${item.status === 'rejected' ? 'selected' : ''}>Rejected</option>
                     </select>
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-bold small">Note to Parent (shown in their ledger)</label>
-                    <textarea id="modalPaymentNotes" class="form-control filter-input" rows="2" placeholder="e.g. Verified via bank statement on 24th Oct...">${item.notes || ''}</textarea>
+                    <textarea id="modalPaymentNotes" class="form-control filter-input" rows="2" placeholder="e.g. Verified via bank statement on 24th Oct...">${escapeHtml(item.notes || '')}</textarea>
                 </div>
-                <button class="btn btn-view-action w-full w-100 py-2 fw-bold" id="btnSavePaymentModal">Save Payment Decision</button>
+                <button class="btn btn-view-action w-100 py-2 fw-bold" id="btnSavePaymentModal">Save Payment Decision</button>
                 ${balBlocks.section}
                 <hr class="my-4">
-                <button class="btn btn-outline-danger w-full w-100 fw-bold" id="btnDeletePayment"><i class="bi bi-trash me-1"></i> Delete This Payment Completely</button>
-            `);
-            document.getElementById("modalPaymentStatus").value = item.status || 'pending';
+                <button class="btn btn-outline-danger w-100 fw-bold" id="btnDeletePayment"><i class="bi bi-trash me-1"></i> Delete This Payment Completely</button>
+            `;
 
             const modal = new bootstrap.Modal(document.getElementById("paymentModal"));
             modal.show();
@@ -511,22 +416,14 @@ tailwind.config = {
                     if (rData && fullBtn) {
                         fullBtn.classList.remove("d-none");
                         fullBtn.onclick = async () => {
-                            if (fullBtn.disabled) return;
-                            fullBtn.disabled = true;
-                            try {
-                                const blob = await (await fetch(rData)).blob();
-                                const url = URL.createObjectURL(blob);
-                                window.open(url, "_blank", "noopener,noreferrer");
-                                setTimeout(() => URL.revokeObjectURL(url), 60000);
-                            } catch (e) {
-                                console.warn("Could not open full receipt failed", e && e.code ? e.code : "");
-                            } finally {
-                                fullBtn.disabled = false;
-                            }
+                            const w = window.open("about:blank", "_blank");
+                            const blob = await (await fetch(rData)).blob();
+                            const url = URL.createObjectURL(blob);
+                            if (w) w.location.href = url; else window.location.href = url;
                         };
                     }
                 } catch (err) {
-                    console.warn("Could not load payment proofs failed", err && err.code ? err.code : "");
+                    console.error("Could not load payment proofs:", err);
                     if (myToken !== proofLoadToken) return;
                     document.getElementById("proofPassportImg").src = NO_IMG + "Could+not+load";
                     document.getElementById("proofReceiptImg").src = NO_IMG + "Could+not+load";
@@ -534,8 +431,6 @@ tailwind.config = {
             })();
 
             document.getElementById("btnSavePaymentModal").onclick = async () => {
-                const btn = document.getElementById("btnSavePaymentModal");
-                if (btn.disabled) return;
                 const newStatus = document.getElementById("modalPaymentStatus").value;
                 const newNotes = document.getElementById("modalPaymentNotes").value;
                 if (newStatus === 'rejected' && !newNotes.trim()) {
@@ -549,15 +444,12 @@ tailwind.config = {
                 };
                 if (newStatus === 'approved') updatePayload.approvedAt = serverTimestamp();
 
-                startBusy(btn, "Saving...");
                 try {
                     await savePaymentAndSync(id, item, updatePayload, newStatus);
                     modal.hide();
                 } catch (err) {
-                    console.warn("Could not save payment decision failed", err && err.code ? err.code : "");
-                    alert(friendlyWriteError(err));
-                } finally {
-                    endBusy(btn);
+                    console.error("Could not save payment decision:", err);
+                    alert("Could not save the decision: " + (err.code || err.message));
                 }
             };
         }
@@ -571,7 +463,7 @@ tailwind.config = {
                 document.getElementById('settingActiveSession').value = data.activeSession || '2026/2027';
                 document.getElementById('settingCopyrightYear').value = /^\d{4}$/.test(data.copyrightYear || "") ? data.copyrightYear : "";
             } catch (error) {
-                console.warn("Error reading global settings failed", error && error.code ? error.code : "");
+                console.error("Error reading global settings:", error);
             }
         }
 
@@ -591,9 +483,9 @@ tailwind.config = {
                 return;
             }
 
-            if (saveBtn.disabled) return;
-            startBusy(saveBtn, "Saving...");
             try {
+                saveBtn.disabled = true;
+                saveBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Saving...`;
                 alertBox.classList.add("d-none");
 
                 // Write to Firestore document settings/global
@@ -607,10 +499,11 @@ tailwind.config = {
                 alertMsg.textContent = `Academic Session successfully updated to "${sessionValue}" across the platform.`;
                 alertBox.classList.remove("d-none");
             } catch (err) {
-                console.warn("Error writing session settings failed", err && err.code ? err.code : "");
-                alert(friendlyWriteError(err));
+                console.error("Error writing session settings:", err);
+                alert("Failed to update session settings: " + err.message);
             } finally {
-                endBusy(saveBtn);
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = `<i class="bi bi-save me-1"></i> Save Session Settings`;
             }
         });
 
@@ -629,9 +522,9 @@ tailwind.config = {
                 return;
             }
 
-            if (saveBtn.disabled) return;
-            startBusy(saveBtn, "Saving...");
             try {
+                saveBtn.disabled = true;
+                saveBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Saving...`;
                 alertBox.classList.add("d-none");
                 await setDoc(doc(db, "settings", "global"), {
                     copyrightYear: value === "" ? "auto" : value,
@@ -642,10 +535,11 @@ tailwind.config = {
                     : `Footer copyright year set to ${value}.`;
                 alertBox.classList.remove("d-none");
             } catch (err) {
-                console.warn("Error writing copyright year failed", err && err.code ? err.code : "");
-                alert(friendlyWriteError(err));
+                console.error("Error writing copyright year:", err);
+                alert("Failed to update the copyright year: " + err.message);
             } finally {
-                endBusy(saveBtn);
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = `<i class="bi bi-save me-1"></i> Save Copyright Year`;
             }
         });
 
@@ -687,7 +581,7 @@ tailwind.config = {
         }
         function toast(msg, type = "success") {
             const d = document.createElement("div");
-            d.className = `alert alert-${type} shadow position-fixed`; d.style.cssText = "top:76px;right:16px;left:16px;z-index:2000;max-width:min(340px, calc(100vw - 32px))";
+            d.className = `alert alert-${type} shadow position-fixed`; d.style.cssText = "top:76px;right:16px;z-index:2000;max-width:340px";
             d.textContent = msg; document.body.appendChild(d); setTimeout(() => d.remove(), 4000);
         }
 
@@ -709,25 +603,23 @@ tailwind.config = {
         function renderBillEditor() {
             const { s, c, t, id } = billSel();
             const box = $("billFields");
-            if (!/^\d{4}\/\d{4}$/.test(s)) { render(box, `<div class="col-span-full text-muted">Enter a session like 2026/2027 to manage its fees.</div>`); $("billTotals").replaceChildren(); return; }
+            if (!/^\d{4}\/\d{4}$/.test(s)) { box.innerHTML = `<div class="col-12 text-muted">Enter a session like 2026/2027 to manage its fees.</div>`; $("billTotals").innerHTML = ""; return; }
             const src = feeDocs[id + "__draft"] || feeDocs[id];
             const comps = src ? src.components : defaultComps(c, t);
             $("billEditorTitle").textContent = `${CATS[c].name} · ${TERMS[t]} · ${s}`;
-            const fields = document.createDocumentFragment();
-            termFields(t).forEach(([k, l]) => fields.appendChild(html`<div class="min-w-0"><label class="form-label fw-bold small">${l} (₦)</label><input type="number" min="0" step="500" class="form-control filter-input bill-in" data-k="${k}" value="${comps[k]}"></div>`));
-            box.replaceChildren(fields);
+            box.innerHTML = termFields(t).map(([k, l]) => `<div class="col-12 col-md-3"><label class="form-label fw-bold small">${l} (₦)</label><input type="number" min="0" step="500" class="form-control filter-input bill-in" data-k="${k}" value="${comps[k]}"></div>`).join("");
             box.querySelectorAll("input").forEach(i => i.addEventListener("input", updateBillTotals));
             updateBillTotals(); updateBillStatus();
         }
 
         function totalsHtml(t, totals) {
             return t === "t1"
-                ? html`<div class="bill-total-line"><span>Returning Student Total</span><span>${naira(totals.returningSubtotal1st)}</span></div><div class="bill-total-line"><span>New Entry Total</span><span>${naira(totals.newTotal1st)}</span></div>`
-                : html`<div class="bill-total-line"><span>Total Bill</span><span>${naira(totals.term23Total)}</span></div>`;
+                ? `<div class="bill-total-line"><span>Returning Student Total</span><span>${naira(totals.returningSubtotal1st)}</span></div><div class="bill-total-line"><span>New Entry Total</span><span>${naira(totals.newTotal1st)}</span></div>`
+                : `<div class="bill-total-line"><span>Total Bill</span><span>${naira(totals.term23Total)}</span></div>`;
         }
         function updateBillTotals() {
             const { t } = billSel(), comps = readComps(t);
-            $("billTotals").replaceChildren(comps ? totalsHtml(t, calcTotals(comps, t)) : html`<span class="text-danger small fw-bold">Every amount must be filled in with a valid, non-negative number (tuition above zero).</span>`);
+            $("billTotals").innerHTML = comps ? totalsHtml(t, calcTotals(comps, t)) : `<span class="text-danger small fw-bold">Every amount must be filled in with a valid, non-negative number (tuition above zero).</span>`;
         }
         function updateBillStatus() {
             const { id } = billSel(), d = feeDocs[id + "__draft"], p = feeDocs[id], el = $("billStatus");
@@ -742,16 +634,10 @@ tailwind.config = {
             $("billStatDraft").textContent = mine.filter(d => d.status === "draft").length;
             const last = Object.values(feeDocs).filter(d => d.status === "published" && d.publishedAt).sort((a, b) => b.publishedAt.toMillis() - a.publishedAt.toMillis())[0];
             $("billLastPub").textContent = last ? `Last published: ${last.publishedAt.toDate().toLocaleString()} by ${last.publishedByEmail || "admin"} (${last.session} · ${CATS[last.cat].name} · ${TERMS[last.term]})` : "No schedule has been published yet.";
-            const rows = document.createDocumentFragment();
-            Object.keys(CATS).forEach(c => {
-                const cells = document.createDocumentFragment();
-                ["t1","t2","t3"].forEach(t => {
-                    const id = schedId(s, c, t), p = feeDocs[id], d = feeDocs[id + "__draft"];
-                    cells.appendChild(html`<td>${p ? html`<span class="bill-pill published">LIVE v${p.version}</span>` : html`<span class="bill-pill none">—</span>`}${d ? html` <span class="bill-pill draft">DRAFT</span>` : ""}</td>`);
-                });
-                rows.appendChild(html`<tr><td class="fw-bold">${CATS[c].name}</td>${cells}</tr>`);
-            });
-            $("billOverview").replaceChildren(rows);
+            $("billOverview").innerHTML = Object.keys(CATS).map(c => `<tr><td class="fw-bold">${CATS[c].name}</td>${["t1","t2","t3"].map(t => {
+                const id = schedId(s, c, t), p = feeDocs[id], d = feeDocs[id + "__draft"];
+                return `<td>${p ? `<span class="bill-pill published">LIVE v${p.version}</span>` : `<span class="bill-pill none">—</span>`}${d ? ` <span class="bill-pill draft">DRAFT</span>` : ""}</td>`;
+            }).join("")}</tr>`).join("");
         }
 
         async function auditLog(action, s, c, t, previous, next) {
@@ -762,9 +648,7 @@ tailwind.config = {
         async function saveDraft() {
             const { s, c, t, id } = billSel(), comps = readComps(t);
             if (!comps || !/^\d{4}\/\d{4}$/.test(s)) return toast("Please fix the session and amounts first.", "danger");
-            const u = auth.currentUser, old = feeDocs[id + "__draft"], btn = $("btnBillDraft");
-            if (btn.disabled) return;
-            startBusy(btn, "Saving...");
+            const u = auth.currentUser, old = feeDocs[id + "__draft"];
             try {
                 await setDoc(doc(db, "feeSchedules", id + "__draft"), {
                     session: s, cat: c, category: CATS[c].key, term: t, termLabel: TERMS[t], components: comps, totals: calcTotals(comps, t),
@@ -772,10 +656,7 @@ tailwind.config = {
                 }, { merge: true });
                 await auditLog("save_draft", s, c, t, old ? old.components : null, comps);
                 toast("Draft saved. Parents cannot see it yet.");
-            } catch (e) {
-                console.warn("Could not save draft failed", e && e.code ? e.code : "");
-                toast(friendlyWriteError(e), "danger");
-            } finally { endBusy(btn); }
+            } catch (e) { toast("Could not save draft: " + (e.code || e.message), "danger"); }
         }
 
         async function publishSchedule(s, c, t, comps) {
@@ -797,20 +678,16 @@ tailwind.config = {
             const { s, c, t } = billSel(), comps = readComps(t);
             if (!comps || !/^\d{4}\/\d{4}$/.test(s)) return toast("Please fix the session and amounts first.", "danger");
             const pub = feeDocs[schedId(s, c, t)];
-            const lines = document.createDocumentFragment();
-            termFields(t).forEach(([k, l]) => lines.appendChild(html`<div class="bill-total-line fw-normal"><span>${l}</span><span>${naira(comps[k])}</span></div>`));
-            $("billReviewBody").replaceChildren(html`<div class="mb-2"><strong>${CATS[c].name}</strong> · ${TERMS[t]} · ${s}</div>
-                ${lines}
+            $("billReviewBody").innerHTML = `<div class="mb-2"><strong>${escapeHtml(CATS[c].name)}</strong> · ${TERMS[t]} · ${escapeHtml(s)}</div>
+                ${termFields(t).map(([k, l]) => `<div class="bill-total-line fw-normal"><span>${l}</span><span>${naira(comps[k])}</span></div>`).join("")}
                 <hr>${totalsHtml(t, calcTotals(comps, t))}
-                <div class="small text-muted mt-3">${pub ? `This replaces live version ${pub.version}. The old version is kept in the history.` : "This will be the first published version."} Parents see it as soon as you confirm.</div>`);
+                <div class="small text-muted mt-3">${pub ? `This replaces live version ${pub.version}. The old version is kept in the history.` : "This will be the first published version."} Parents see it as soon as you confirm.</div>`;
             const modal = bootstrap.Modal.getOrCreateInstance($("billReviewModal")); modal.show();
             $("btnBillConfirmPublish").onclick = async () => {
-                const btn = $("btnBillConfirmPublish");
-                if (btn.disabled) return;
-                startBusy(btn, "Publishing...");
+                const btn = $("btnBillConfirmPublish"); btn.disabled = true;
                 try { await publishSchedule(s, c, t, comps); modal.hide(); toast("Fee schedule published."); renderBillEditor(); }
-                catch (e) { console.warn("Publish failed", e && e.code ? e.code : ""); toast(friendlyWriteError(e), "danger"); }
-                finally { endBusy(btn); }
+                catch (e) { toast("Publish failed: " + (e.code || e.message), "danger"); }
+                finally { btn.disabled = false; }
             };
         }
 
@@ -818,23 +695,17 @@ tailwind.config = {
             const { s } = billSel();
             if (!/^\d{4}\/\d{4}$/.test(s)) return toast("Enter a valid session first.", "danger");
             if (!confirm(`Publish the approved default fees for every class and term of ${s}? Schedules that are already published are skipped.`)) return;
-            const btn = $("btnBillAll");
-            if (btn.disabled) return;
-            startBusy(btn, "Publishing...");
             try {
                 for (const c of Object.keys(CATS)) for (const t of ["t1", "t2", "t3"]) {
                     if (!feeDocs[schedId(s, c, t)]) await publishSchedule(s, c, t, defaultComps(c, t));
                 }
                 toast("Approved defaults published."); renderBillEditor();
-            } catch (e) { console.warn("Publish all defaults failed", e && e.code ? e.code : ""); toast(friendlyWriteError(e), "danger"); }
-            finally { endBusy(btn); }
+            } catch (e) { toast("Stopped: " + (e.code || e.message), "danger"); }
         }
 
         function initBills() {
             if (billsInit) return; billsInit = true;
-            const billCatOptions = document.createDocumentFragment();
-            Object.keys(CATS).forEach(c => billCatOptions.appendChild(html`<option value="${c}">${CATS[c].name}</option>`));
-            $("billCat").replaceChildren(billCatOptions);
+            $("billCat").innerHTML = Object.keys(CATS).map(c => `<option value="${c}">${CATS[c].name}</option>`).join("");
             $("billSession").addEventListener("input", () => { billSessionTouched = true; renderBillEditor(); renderBillStats(); });
             ["billCat", "billTerm"].forEach(i => $(i).addEventListener("change", renderBillEditor));
             $("btnBillDraft").onclick = saveDraft; $("btnBillReview").onclick = openBillReview; $("btnBillPublish").onclick = openBillReview; $("btnBillAll").onclick = publishAllDefaults;
@@ -848,10 +719,10 @@ tailwind.config = {
                 feeDocs = {}; snap.docs.forEach(d => feeDocs[d.id] = d.data());
                 renderBillStats(); updateBillStatus();
                 if (!document.querySelector(".bill-in")) renderBillEditor();
-            }, err => console.warn("feeSchedules listener failed", err && err.code ? err.code : ""));
+            }, err => console.error("feeSchedules listener:", err));
             onSnapshot(collection(db, "paymentBalanceNotifications"), snap => {
                 currentBalances = {}; snap.docs.forEach(d => currentBalances[d.id] = d.data());
-            }, err => console.warn("balances listener failed", err && err.code ? err.code : ""));
+            }, err => console.error("balances listener:", err));
         }
 
         // =====================================================================
@@ -889,79 +760,64 @@ tailwind.config = {
         }
 
         function balanceBlocks(item) {
-            const head = title => html`<hr class="my-4"><h6 class="fw-bold">${title}</h6>`;
-            if (!item.userId) return { section: html`${head("Outstanding Payment Balance")}<div class="small text-muted">This record has no parent account attached, so a balance cannot be sent.</div>` };
+            const head = `<hr class="my-4"><h6 class="fw-bold">Outstanding Payment Balance</h6>`;
+            if (!item.userId) return { section: head + `<div class="small text-muted">This record has no parent account attached, so a balance cannot be sent.</div>` };
             if (item.chargeId) {
                 const ch = chargesMap[item.chargeId];
-                const itemLine = ((ch && ch.items) || []).map(i => `${i.name} × ${i.qty}`).join(", ");
-                return { section: html`${head("Additional Charge Payment")}${ch ? html`<div class="p-3 border rounded small"><div class="fw-bold mb-1">${itemLine}</div>
+                return { section: head.replace("Outstanding Payment Balance", "Additional Charge Payment") + (ch ? `<div class="p-3 border rounded small"><div class="fw-bold mb-1">${(ch.items || []).map(i => escapeHtml(i.name) + " × " + i.qty).join(", ")}</div>
                     <div class="bill-total-line fw-normal"><span>Total payable</span><span>${naira(ch.totalPayable)}</span></div><div class="bill-total-line fw-normal"><span>Verified payments</span><span>${naira(ch.paidAmount)}</span></div>
-                    <div class="bill-total-line"><span>Remaining</span><span>${naira(ch.remainingAmount)}</span></div><div class="text-muted mt-1">Approving this payment updates the charge automatically.</div></div>` : html`<div class="small text-muted">The linked charge could not be found.</div>`}` };
+                    <div class="bill-total-line"><span>Remaining</span><span>${naira(ch.remainingAmount)}</span></div><div class="text-muted mt-1">Approving this payment updates the charge automatically.</div></div>` : `<div class="small text-muted">The linked charge could not be found.</div>`) };
             }
             const needsFix = !item.term || !["Returning Student", "New Entry", "Not applicable"].includes(item.studentType || "");
-            const opt = (v, cur) => {
-                const option = html`<option>${v}</option>`;
-                if (cur === v) option.firstChild.selected = true;
-                return option;
-            };
-            const termOptions = html`<option value="">Term…</option>`;
-            ["1st Term", "2nd Term", "3rd Term"].forEach(x => termOptions.appendChild(opt(x, item.term)));
-            const typeOptions = html`<option value="">Type…</option>`;
-            ["Returning Student", "New Entry", "Not applicable"].forEach(x => typeOptions.appendChild(opt(x, item.studentType)));
-            const fix = html`<details class="mb-3"><summary class="small fw-bold">Term and student type${needsFix ? " (please set these first)" : ""}</summary>
-                <div class="mt-1 grid w-full grid-cols-1 gap-2 sm:grid-cols-12"><div class="sm:col-span-5"><select id="fixTerm" class="form-select filter-select">${termOptions}</select></div>
-                <div class="sm:col-span-5"><select id="fixType" class="form-select filter-select">${typeOptions}</select></div>
-                <div class="sm:col-span-2"><button class="btn btn-outline-secondary w-full w-100" id="btnFixTerm">Save</button></div></div>
+            const opt = (v, cur) => `<option ${cur === v ? "selected" : ""}>${v}</option>`;
+            const fix = `<details class="mb-3" ${needsFix ? "open" : ""}><summary class="small fw-bold">Term and student type${needsFix ? " (please set these first)" : ""}</summary>
+                <div class="row g-2 mt-1"><div class="col-12 col-md-5"><select id="fixTerm" class="form-select filter-select"><option value="">Term…</option>${["1st Term", "2nd Term", "3rd Term"].map(x => opt(x, item.term)).join("")}</select></div>
+                <div class="col-12 col-md-5"><select id="fixType" class="form-select filter-select"><option value="">Type…</option>${["Returning Student", "New Entry", "Not applicable"].map(x => opt(x, item.studentType)).join("")}</select></div>
+                <div class="col-12 col-md-2"><button class="btn btn-outline-secondary w-100" id="btnFixTerm">Save</button></div></div>
                 <div class="small text-muted mt-1">Use this if the parent picked the wrong term or type. The change is recorded on the payment.</div></details>`;
-            if (needsFix) fix.querySelector("details").open = true;
-            if (needsFix) return { section: html`${head("Outstanding Payment Balance")}${fix}` };
+            if (needsFix) return { section: head + fix };
             const bill = computeBill(item);
-            if (!bill) return { section: html`${head("Outstanding Payment Balance")}${fix}<div class="small text-danger">The bill for this class and term could not be worked out.</div>` };
+            if (!bill) return { section: head + fix + `<div class="small text-danger">The bill for this class and term could not be worked out.</div>` };
             const key = balId(item), b = currentBalances[key], legacy = currentBalances[legacyBalId(item)];
             const others = groupApproved(item, item.id, "x"), counted = item.status === "approved";
             const paid = round2(others + (counted ? Number(item.amountPaid) : 0)), remaining = Math.max(0, round2(bill.amount - paid));
             const ifApproved = Math.max(0, round2(bill.amount - others - Number(item.amountPaid)));
-            const row = (l, v, cls = "") => html`<div class="bill-total-line flex w-full items-center justify-between font-normal ${cls}"><span>${l}</span><span>${v}</span></div>`;
-            const summary = html`<div class="p-3 border rounded mb-3 small">
-                ${row("Actual bill (" + item.term + (item.term === "1st Term" ? ", " + item.studentType : "") + ")", naira(bill.amount))}
-                <div class="text-muted mb-1">${item.classInterest} · ${item.session} · from ${bill.source}</div>
-                ${Number(item.expectedAmount) && Number(item.expectedAmount) !== bill.amount && item.term ? html`<div class="text-danger mb-1">The parent's form showed ${naira(item.expectedAmount)}. The figure above is the school's own.</div>` : ""}
+            const row = (l, v, cls = "") => `<div class="bill-total-line fw-normal ${cls}"><span>${l}</span><span>${v}</span></div>`;
+            const summary = `<div class="p-3 border rounded mb-3 small">
+                ${row("Actual bill (" + escapeHtml(item.term) + (item.term === "1st Term" ? ", " + escapeHtml(item.studentType) : "") + ")", naira(bill.amount))}
+                <div class="text-muted mb-1">${escapeHtml(item.classInterest)} · ${escapeHtml(item.session)} · from ${bill.source}</div>
+                ${Number(item.expectedAmount) && Number(item.expectedAmount) !== bill.amount && item.term ? `<div class="text-danger mb-1">The parent's form showed ${naira(item.expectedAmount)}. The figure above is the school's own.</div>` : ""}
                 ${row("Approved payments counted", naira(paid))}
                 ${row("Remaining balance", naira(remaining), "text-danger")}
-                ${!counted ? html`<div class="text-muted mt-1">This payment (${naira(item.amountPaid)}) is not approved yet, so it is not counted. If you approve it, the remaining balance becomes <strong>${naira(ifApproved)}</strong>.</div>` : ""}</div>`;
-            const notice = b ? html`<div class="p-2 border rounded mb-3 small"><span class="bill-pill ${b.status}">${BAL_LABEL[b.status]}</span> <span class="ms-1">Notice shows: bill ${naira(b.originalAmount)} · paid ${naira(b.paidAmount)} · remaining <strong>${naira(b.remainingAmount)}</strong></span></div>` : "";
-            const legacyBox = balActive(legacy) ? html`<div class="p-2 border border-danger rounded mb-3 small"><strong class="text-danger">An older notice (made before terms were recorded) is still showing to this parent:</strong> remaining ${naira(legacy.remainingAmount)}. <button class="btn btn-sm btn-outline-danger ms-2" id="btnBalLegacy">Cancel old notice</button></div>` : "";
-            const section = html`${head("Outstanding Payment Balance")}${fix}${legacyBox}${summary}${notice}
+                ${!counted ? `<div class="text-muted mt-1">This payment (${naira(item.amountPaid)}) is not approved yet, so it is not counted. If you approve it, the remaining balance becomes <strong>${naira(ifApproved)}</strong>.</div>` : ""}</div>`;
+            const notice = b ? `<div class="p-2 border rounded mb-3 small"><span class="bill-pill ${b.status}">${BAL_LABEL[b.status]}</span> <span class="ms-1">Notice shows: bill ${naira(b.originalAmount)} · paid ${naira(b.paidAmount)} · remaining <strong>${naira(b.remainingAmount)}</strong></span></div>` : "";
+            const legacyBox = balActive(legacy) ? `<div class="p-2 border border-danger rounded mb-3 small"><strong class="text-danger">An older notice (made before terms were recorded) is still showing to this parent:</strong> remaining ${naira(legacy.remainingAmount)}. <button class="btn btn-sm btn-outline-danger ms-2" id="btnBalLegacy">Cancel old notice</button></div>` : "";
+            const section = `${head}${fix}${legacyBox}${summary}${notice}
                 <label class="form-label fw-bold small">Message to Parent (optional)</label>
-                <textarea id="balMsg" class="form-control filter-input mb-2" rows="2" maxlength="500" placeholder="e.g. Please complete your outstanding school fees.">${balActive(b) ? b.message || "" : ""}</textarea>
+                <textarea id="balMsg" class="form-control filter-input mb-2" rows="2" maxlength="500" placeholder="e.g. Please complete your outstanding school fees.">${balActive(b) ? escapeHtml(b.message || "") : ""}</textarea>
                 <details class="mb-3"><summary class="small fw-bold">Special case: a different bill (discount or scholarship)</summary>
-                    <div class="mt-1 grid w-full grid-cols-1 gap-2 sm:grid-cols-12"><div class="sm:col-span-5"><input type="number" min="0" step="0.01" id="balBill" class="form-control filter-input" placeholder="Bill amount (₦)"></div>
-                    <div class="sm:col-span-7"><input type="text" id="balReason" maxlength="120" class="form-control filter-input" placeholder="Reason (required)"></div></div></details>
-                <div class="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap"><button class="btn btn-view-action w-full fw-bold sm:w-auto" id="btnSendBalance">Send Outstanding Balance</button>
-                ${balActive(b) ? html`<button class="btn btn-outline-success fw-bold" id="btnBalPaid">Mark Fully Paid</button><button class="btn btn-outline-danger fw-bold" id="btnBalCancel">Cancel Notice</button>` : ""}</div>
+                    <div class="row g-2 mt-1"><div class="col-12 col-md-5"><input type="number" min="0" step="0.01" id="balBill" class="form-control filter-input" placeholder="Bill amount (₦)"></div>
+                    <div class="col-12 col-md-7"><input type="text" id="balReason" maxlength="120" class="form-control filter-input" placeholder="Reason (required)"></div></div></details>
+                <div class="d-flex flex-wrap gap-2"><button class="btn btn-view-action fw-bold" id="btnSendBalance" ${remaining <= 0 ? "disabled" : ""}>Send Outstanding Balance</button>
+                ${balActive(b) ? `<button class="btn btn-outline-success fw-bold" id="btnBalPaid">Mark Fully Paid</button><button class="btn btn-outline-danger fw-bold" id="btnBalCancel">Cancel Notice</button>` : ""}</div>
                 <div class="small text-muted mt-2">Sending again refreshes the notice using today's published fee and the payments approved so far.</div>`;
-            if (remaining <= 0) section.querySelector("#btnSendBalance").disabled = true;
             return { section, bill, paid };
         }
 
         function wireBalance(item) {
             if ($("btnFixTerm")) $("btnFixTerm").onclick = async () => {
-                const btn = $("btnFixTerm");
-                if (btn.disabled) return;
                 const term = $("fixTerm").value; let type = $("fixType").value;
                 if (term && term !== "1st Term") type = "Not applicable";
                 if (!term || !type || (term === "1st Term" && type === "Not applicable")) return toast("Choose the term and the student type.", "danger");
                 const probe = { ...item, term, studentType: type }, nb = computeBill(probe);
-                startBusy(btn, "Saving...");
                 try {
                     await updateDoc(doc(db, "payments", item.id), { term, studentType: type, ...(nb ? { expectedAmount: nb.amount } : {}),
                         corrections: arrayUnion({ at: new Date().toISOString(), by: auth.currentUser.email, from: { term: item.term || null, studentType: item.studentType || null }, to: { term, studentType: type } }) });
                     toast("Saved. Reopen Review Proof to see the updated bill.");
                     const m = bootstrap.Modal.getInstance($("paymentModal")); if (m) m.hide();
-                } catch (e) { console.warn("Could not save term/type failed", e && e.code ? e.code : ""); toast(friendlyWriteError(e), "danger"); }
-                finally { endBusy(btn); }
+                } catch (e) { toast("Could not save: " + (e.code || e.message), "danger"); }
             };
-            if ($("btnBalLegacy")) $("btnBalLegacy").onclick = () => closeBalance(legacyBalId(item), "cancelled", $("btnBalLegacy"));
+            if ($("btnBalLegacy")) $("btnBalLegacy").onclick = () => closeBalance(legacyBalId(item), "cancelled");
             if (!$("btnSendBalance")) return;
             const key = balId(item);
             $("btnSendBalance").onclick = () => {
@@ -976,24 +832,23 @@ tailwind.config = {
                 }
                 const paid = groupApproved(item, item.id, item.status), remaining = Math.max(0, round2(bill - paid)), message = $("balMsg").value.trim();
                 if (remaining <= 0) return toast("Nothing is outstanding for this term.", "danger");
-                render($("balConfirmBody"), `<div class="mb-1"><strong>Parent:</strong> ${item.parentName || "N/A"}</div><div class="mb-1"><strong>Student:</strong> ${item.childName || "N/A"}</div>
-                    <div class="mb-1"><strong>Class / Term:</strong> ${item.classInterest} · ${item.term} · ${item.session || ""}</div>
-                    <div class="mb-1"><strong>Actual bill:</strong> ${naira(bill)}${override ? html` <span class="text-muted">(special: ${override.reason})</span>` : ""}</div>
+                $("balConfirmBody").innerHTML = `<div class="mb-1"><strong>Parent:</strong> ${escapeHtml(item.parentName || "N/A")}</div><div class="mb-1"><strong>Student:</strong> ${escapeHtml(item.childName || "N/A")}</div>
+                    <div class="mb-1"><strong>Class / Term:</strong> ${escapeHtml(item.classInterest)} · ${escapeHtml(item.term)} · ${escapeHtml(item.session || "")}</div>
+                    <div class="mb-1"><strong>Actual bill:</strong> ${naira(bill)}${override ? ` <span class="text-muted">(special: ${escapeHtml(override.reason)})</span>` : ""}</div>
                     <div class="mb-1"><strong>Approved payments:</strong> ${naira(paid)}</div>
                     <div class="mb-1"><strong>Outstanding amount:</strong> <span class="fw-bold fs-5">${naira(remaining)}</span></div>
-                    ${item.status !== "approved" ? html`<div class="mb-1 text-danger small">This payment (${naira(item.amountPaid)}) is not approved, so it is not counted.</div>` : ""}
-                    <div><strong>Message:</strong> ${message ? message : html`<span class="text-muted">None</span>`}</div>`);
+                    ${item.status !== "approved" ? `<div class="mb-1 text-danger small">This payment (${naira(item.amountPaid)}) is not approved, so it is not counted.</div>` : ""}
+                    <div><strong>Message:</strong> ${message ? escapeHtml(message) : '<span class="text-muted">None</span>'}</div>`;
                 const m = bootstrap.Modal.getOrCreateInstance($("balanceConfirmModal")); m.show();
                 $("btnBalConfirm").onclick = async () => {
-                    const btn = $("btnBalConfirm");
-                    if (!startBusy(btn, "Sending...")) return;   // blocks double clicks
+                    const btn = $("btnBalConfirm"); if (btn.disabled) return; btn.disabled = true;   // blocks double clicks
                     try { await sendBalance(item, key, { bill, paid, remaining, message, override, source: calc.source }); m.hide(); toast("Outstanding balance sent to the parent."); }
-                    catch (e) { console.warn("Could not send balance failed", e && e.code ? e.code : ""); toast(friendlyWriteError(e), "danger"); }
-                    finally { endBusy(btn); }
+                    catch (e) { toast("Could not send: " + (e.code || e.message), "danger"); }
+                    finally { btn.disabled = false; }
                 };
             };
-            if ($("btnBalPaid")) $("btnBalPaid").onclick = () => closeBalance(key, "paid", $("btnBalPaid"));
-            if ($("btnBalCancel")) $("btnBalCancel").onclick = () => closeBalance(key, "cancelled", $("btnBalCancel"));
+            if ($("btnBalPaid")) $("btnBalPaid").onclick = () => closeBalance(key, "paid");
+            if ($("btnBalCancel")) $("btnBalCancel").onclick = () => closeBalance(key, "cancelled");
         }
 
         async function sendBalance(item, key, r) {
@@ -1010,11 +865,9 @@ tailwind.config = {
             });
         }
 
-        async function closeBalance(id, status, btn) {
+        async function closeBalance(id, status) {
             if (!id) return;
             if (!confirm(status === "paid" ? "Mark this balance as fully paid? The parent's PENDING warning will disappear." : "Cancel this outstanding balance notice? The parent will no longer see it.")) return;
-            if (btn && btn.disabled) return;
-            startBusy(btn, "Saving...");
             const ref = doc(db, "paymentBalanceNotifications", id), u = auth.currentUser;
             try {
                 await runTransaction(db, async tx => {
@@ -1024,8 +877,7 @@ tailwind.config = {
                         previousStatus: b.status, newStatus: status, byUid: u.uid, byEmail: u.email, at: serverTimestamp() });
                 });
                 toast(status === "paid" ? "Balance marked as fully paid." : "Notice cancelled.");
-            } catch (e) { console.warn("Could not update balance failed", e && e.code ? e.code : ""); toast(friendlyWriteError(e), "danger"); }
-            finally { endBusy(btn); }
+            } catch (e) { toast("Could not update: " + (e.code || e.message), "danger"); }
         }
 
         // Total of APPROVED payments linked to an additional charge (recounted, never subtracted).
@@ -1045,14 +897,11 @@ tailwind.config = {
 
         // Permanently remove a payment, its photos, and recount any balance or charge that used it. A log line is kept.
         async function deletePaymentCompletely(item, modal) {
-            const btn = $("btnDeletePayment");
-            if (btn && btn.disabled) return;
             const typed = prompt(`Permanently delete this payment?\n\nStudent: ${item.childName || "N/A"}\nAmount: ${naira(item.amountPaid)}\nStatus: ${item.status || "pending"}\n\n` +
                 (item.status === "approved" ? "It is APPROVED, so the balance will be recalculated without it.\n\n" : "") +
                 "The passport photo and receipt are erased too. This cannot be undone.\n\nType DELETE to confirm:");
             if (typed === null) return;
             if (typed.trim() !== "DELETE") return toast("Nothing was deleted (you did not type DELETE).", "danger");
-            startBusy(btn, "Deleting...");
             const u = auth.currentUser, key = item.chargeId ? null : balId(item), cid = item.chargeId || null;
             try {
                 await runTransaction(db, async tx => {
@@ -1072,8 +921,7 @@ tailwind.config = {
                     if (cS && cS.exists()) syncCharge(tx, cRef, cS.data(), cid, item.id, "deleted", 0, u, "payment_deleted");
                 });
                 modal.hide(); toast("Payment deleted completely.");
-            } catch (e) { console.warn("Could not delete payment failed", e && e.code ? e.code : ""); toast(friendlyWriteError(e), "danger"); }
-            finally { endBusy(btn); }
+            } catch (e) { toast("Could not delete: " + (e.code || e.message), "danger"); }
         }
 
         // Save the approve/reject decision AND recount the balance / charge in one step (recount, not subtract).
@@ -1134,7 +982,7 @@ tailwind.config = {
         ];
 
         // ---------- Lookup index ----------
-        const priceText = e => html`${e.price == null ? "Price to be confirmed" : (e.priceMax ? `${naira(e.price)} – ${naira(e.priceMax)}` : naira(e.price))}`;
+        const priceText = e => e.price == null ? "Price to be confirmed" : (e.priceMax ? `${naira(e.price)} – ${naira(e.priceMax)}` : naira(e.price));
         function feeEntries() {
             const out = [], s = activeSessionName;
             Object.keys(CATS).forEach(c => ["t1", "t2", "t3"].forEach(t => {
@@ -1167,19 +1015,15 @@ tailwind.config = {
                 const hay = `${e.name} ${e.cat} ${e.info || ""} ${e.billing}`.toLowerCase();
                 return q.every(w => hay.includes(w));
             });
-            const names = document.createDocumentFragment();
-            [...new Set(all.map(e => e.name))].slice(0, 400).forEach(n => names.appendChild(html`<option value="${n}">`));
-            $("lkNames").replaceChildren(names);
+            $("lkNames").innerHTML = [...new Set(all.map(e => e.name))].slice(0, 400).map(n => `<option value="${escapeHtml(n)}">`).join("");
             $("lkCount").textContent = `${rows.length} result${rows.length === 1 ? "" : "s"}${rows.length > 60 ? " (showing the first 60, type more to narrow down)" : ""}`;
-            if (!rows.length) { render($("lkResults"), `<div class="col-span-full py-4 text-center text-muted">Nothing matches that search.</div>`); return; }
-            const cards = document.createDocumentFragment();
-            rows.slice(0, 60).forEach(e => cards.appendChild(html`<div class="min-w-0"><div class="table-card p-3 h-100">
-                <div class="flex w-full items-start justify-between gap-2"><strong>${e.name}</strong><span class="bill-pill none text-nowrap">${e.cat}</span></div>
+            $("lkResults").innerHTML = rows.length ? rows.slice(0, 60).map(e => `<div class="col-md-6 col-xl-4"><div class="table-card p-3 h-100">
+                <div class="d-flex justify-content-between gap-2"><strong>${escapeHtml(e.name)}</strong><span class="bill-pill none text-nowrap align-self-start">${escapeHtml(e.cat)}</span></div>
                 <div class="fs-4 fw-bold my-1">${priceText(e)}</div>
-                <div class="small text-muted">${e.billing}${e.loc ? " · Depends on location" : ""}</div>
-                ${e.info ? html`<div class="small mt-1">${e.info}</div>` : ""}
-                <div class="mt-2">${e.enabled ? html`<span class="bill-pill published">AVAILABLE</span>` : html`<span class="bill-pill cancelled">NOT AVAILABLE</span>`} ${e.flag ? html`<span class="bill-pill draft">NEEDS CONFIRMATION</span>` : ""}</div></div></div>`));
-            $("lkResults").replaceChildren(cards);
+                <div class="small text-muted">${escapeHtml(e.billing)}${e.loc ? " · Depends on location" : ""}</div>
+                ${e.info ? `<div class="small mt-1">${escapeHtml(e.info)}</div>` : ""}
+                <div class="mt-2">${e.enabled ? '<span class="bill-pill published">AVAILABLE</span>' : '<span class="bill-pill cancelled">NOT AVAILABLE</span>'} ${e.flag ? '<span class="bill-pill draft">NEEDS CONFIRMATION</span>' : ""}</div></div></div>`).join("")
+                : `<div class="col-12 text-center text-muted py-4">Nothing matches that search.</div>`;
         }
 
         // ---------- Item & Activity Management ----------
@@ -1188,13 +1032,11 @@ tailwind.config = {
             if (!$("itTable")) return;
             const q = $("itSearch").value.trim().toLowerCase(), cat = $("itFilterCat").value;
             const rows = Object.entries(catalog).filter(([, d]) => (!cat || d.category === cat) && (!q || `${d.name} ${d.category}`.toLowerCase().includes(q))).sort((a, b) => ITEM_CATS.indexOf(a[1].category) - ITEM_CATS.indexOf(b[1].category) || a[1].name.localeCompare(b[1].name));
-            if (!rows.length) { render($("itTable"), `<tr><td colspan="6" class="text-center py-4 text-muted">No items yet. Press "Load school price list" to add the supplied list.</td></tr>`); return; }
-            const trs = document.createDocumentFragment();
-            rows.forEach(([id, d]) => trs.appendChild(html`<tr><td class="fw-bold">${d.name}${d.needsConfirmation ? html` <span class="bill-pill draft">CONFIRM</span>` : ""}</td><td>${d.category}</td>
+            $("itTable").innerHTML = rows.length ? rows.map(([id, d]) => `<tr><td class="fw-bold">${escapeHtml(d.name)}${d.needsConfirmation ? ' <span class="bill-pill draft">CONFIRM</span>' : ""}</td><td>${escapeHtml(d.category)}</td>
                 <td>${priceText({ price: d.price == null ? null : d.price, priceMax: d.priceMax })}</td><td>${BILLING[d.billing] || "Not specified"}</td>
                 <td><span class="bill-pill ${d.enabled !== false ? "published" : "cancelled"}">${d.enabled !== false ? "ENABLED" : "DISABLED"}</span></td>
-                <td class="text-end text-nowrap"><button class="btn btn-sm btn-outline-secondary" data-edit="${id}">Edit</button> <button class="btn btn-sm btn-outline-secondary" data-toggle="${id}">${d.enabled !== false ? "Disable" : "Enable"}</button> <button class="btn btn-sm btn-outline-danger" data-del="${id}" title="Remove this row completely"><i class="bi bi-trash"></i></button></td></tr>`));
-            $("itTable").replaceChildren(trs);
+                <td class="text-end text-nowrap"><button class="btn btn-sm btn-outline-secondary" data-edit="${id}">Edit</button> <button class="btn btn-sm btn-outline-secondary" data-toggle="${id}">${d.enabled !== false ? "Disable" : "Enable"}</button> <button class="btn btn-sm btn-outline-danger" data-del="${id}" title="Remove this row completely"><i class="bi bi-trash"></i></button></td></tr>`).join("")
+                : `<tr><td colspan="6" class="text-center py-4 text-muted">No items yet. Press "Load school price list" to add the supplied list.</td></tr>`;
         }
         function openItemModal(id) {
             const d = id ? catalog[id] : null;
@@ -1217,39 +1059,29 @@ tailwind.config = {
             const id = $("itId").value || (slugify(name) + "-" + Math.random().toString(36).slice(2, 6)), old = catalog[id], now = serverTimestamp();
             const data = { name, category: cat, price, priceMax, billing, classes: [...document.querySelectorAll(".it-cls:checked")].map(c => c.value), terms: [...document.querySelectorAll(".it-term:checked")].map(c => c.value),
                 description: $("itNote").value.trim(), note: old ? (old.note || "") : "", locationDependent: $("itLoc").checked, needsConfirmation: $("itConfirm").checked, enabled: $("itEnabled").checked, updatedAt: now, updatedBy: auth.currentUser.email, ...(old ? {} : { createdAt: now, source: "admin" }) };
-            const btn = $("btnItemSave");
-            if (!startBusy(btn, "Saving...")) return;
+            const btn = $("btnItemSave"); btn.disabled = true;
             try { await setDoc(doc(db, "catalogItems", id), data, { merge: true }); await catAudit(old ? "update" : "create", id, old ? { name: old.name, price: old.price, priceMax: old.priceMax || null, billing: old.billing, enabled: old.enabled !== false } : null, { name, price, priceMax, billing, enabled: data.enabled });
                 bootstrap.Modal.getInstance($("itemModal")).hide(); toast("Item saved."); }
-            catch (e) { console.warn("Could not save item failed", e && e.code ? e.code : ""); toast(friendlyWriteError(e), "danger"); }
-            finally { endBusy(btn); }
+            catch (e) { toast("Could not save: " + (e.code || e.message), "danger"); } finally { btn.disabled = false; }
         }
-        async function deleteItem(id, btn) {
+        async function deleteItem(id) {
             const d = catalog[id]; if (!d) return;
             if (!confirm(`Remove "${d.name}" completely?\n\nIt disappears from the list, the lookup and the parent portal. Enquiries already sent keep their own copy of the item. A record of this removal is kept.`)) return;
-            if (btn && btn.disabled) return;
-            startBusy(btn, "Deleting...");
             const u = auth.currentUser, batch = writeBatch(db);
             batch.set(doc(collection(db, "catalogAuditLogs")), { action: "delete", itemId: id, previous: { name: d.name, category: d.category, price: d.price == null ? null : d.price, priceMax: d.priceMax || null, billing: d.billing || null, enabled: d.enabled !== false }, next: null, byUid: u.uid, byEmail: u.email, createdAt: serverTimestamp() });
             batch.delete(doc(db, "catalogItems", id));
-            try { await batch.commit(); toast("Item removed."); }
-            catch (e) { console.warn("Could not remove item failed", e && e.code ? e.code : ""); toast(friendlyWriteError(e), "danger"); }
-            finally { endBusy(btn); }
+            try { await batch.commit(); toast("Item removed."); } catch (e) { toast("Could not remove: " + (e.code || e.message), "danger"); }
         }
         async function seedCatalog() {
             const fresh = SEED.filter(s => !catalog[s[0]]), retire = Object.keys(RETIRED_SEED).filter(id => catalog[id]);
             if (!fresh.length && !retire.length) return toast("The school price list is already up to date.");
             if (!confirm(`Add ${fresh.length} new item(s) from the school price list` + (retire.length ? ` and remove ${retire.length} outdated item(s) from the list` : "") + `? Other items are left untouched. Items marked CONFIRM need your decision.`)) return;
-            const btn = $("btnItemSeed");
-            if (!startBusy(btn, "Loading...")) return;
             const batch = writeBatch(db), now = serverTimestamp(), u = auth.currentUser;
             fresh.forEach(([id, name, category, price, priceMax, billing, flag, loc]) => batch.set(doc(db, "catalogItems", id), { name, category, price: price == null ? null : price, priceMax: priceMax || null,
                 billing: billing || "item", classes: [], terms: [], description: "", note: flag || "", locationDependent: !!loc, needsConfirmation: !!flag, enabled: true, source: "school price list", createdAt: now, updatedAt: now, updatedBy: u.email }));
             retire.forEach(id => batch.delete(doc(db, "catalogItems", id)));
             batch.set(doc(collection(db, "catalogAuditLogs")), { action: "seed", itemId: null, previous: retire.length ? retire.map(id => ({ id, name: catalog[id].name, price: catalog[id].price == null ? null : catalog[id].price, why: RETIRED_SEED[id] })) : null, next: { count: fresh.length, removed: retire.length }, byUid: u.uid, byEmail: u.email, createdAt: now });
-            try { await batch.commit(); toast(`${fresh.length} item(s) added` + (retire.length ? `, ${retire.length} outdated item(s) removed.` : ".")); }
-            catch (e) { console.warn("Could not load school price list failed", e && e.code ? e.code : ""); toast(friendlyWriteError(e), "danger"); }
-            finally { endBusy(btn); }
+            try { await batch.commit(); toast(`${fresh.length} item(s) added` + (retire.length ? `, ${retire.length} outdated item(s) removed.` : ".")); } catch (e) { toast("Could not load: " + (e.code || e.message), "danger"); }
         }
 
         // ---------- Parent Enquiries (optional items) ----------
@@ -1259,50 +1091,38 @@ tailwind.config = {
             const q = $("ieSearch").value.trim().toLowerCase(), st = $("ieStatus").value, from = $("ieFrom").value;
             const rows = itemEnqs.filter(e => (!st || e.status === st) && (!from || (e.createdAt && e.createdAt.toDate && e.createdAt.toDate().toISOString().slice(0, 10) >= from)) &&
                 (!q || `${e.parentName} ${e.parentEmail} ${e.childName} ${e.classInterest} ${(e.items || []).map(i => i.name).join(" ")}`.toLowerCase().includes(q)));
-            if (!rows.length) { render($("ieTable"), `<tr><td colspan="7" class="text-center py-4 text-muted">No enquiries found.</td></tr>`); return; }
-            const trs = document.createDocumentFragment();
-            rows.forEach(e => {
-                const itemsCell = document.createDocumentFragment();
-                (e.items || []).forEach((i, idx) => {
-                    if (idx) itemsCell.appendChild(html`<br>`);
-                    itemsCell.appendChild(html`${i.name} × ${i.qty}`);
-                });
-                trs.appendChild(html`<tr><td>${fmtDate(e.createdAt)}</td><td>${e.parentName || ""}<div class="small text-muted">${e.parentEmail || ""}</div></td>
-                <td class="fw-bold">${e.childName}</td><td>${e.classInterest}</td><td class="small">${itemsCell}</td>
-                <td><span class="bill-pill ${ENQ_PILL[e.status] || "none"}">${(ENQ_STATUS[e.status] || e.status).toUpperCase()}</span></td><td class="text-end"><button class="btn btn-view-action btn-sm" data-enq="${e.id}">Review</button></td></tr>`);
-            });
-            $("ieTable").replaceChildren(trs);
+            $("ieTable").innerHTML = rows.length ? rows.map(e => `<tr><td>${fmtDate(e.createdAt)}</td><td>${escapeHtml(e.parentName || "")}<div class="small text-muted">${escapeHtml(e.parentEmail || "")}</div></td>
+                <td class="fw-bold">${escapeHtml(e.childName)}</td><td>${escapeHtml(e.classInterest)}</td><td class="small">${(e.items || []).map(i => `${escapeHtml(i.name)} × ${i.qty}`).join("<br>")}</td>
+                <td><span class="bill-pill ${ENQ_PILL[e.status] || "none"}">${(ENQ_STATUS[e.status] || e.status).toUpperCase()}</span></td><td class="text-end"><button class="btn btn-view-action btn-sm" data-enq="${e.id}">Review</button></td></tr>`).join("")
+                : `<tr><td colspan="7" class="text-center py-4 text-muted">No enquiries found.</td></tr>`;
         }
         async function openEnq(id) {
             const e = itemEnqs.find(x => x.id === id); if (!e) return;
             let dr = null; try { const s = await getDoc(doc(db, "enquiryDrafts", id)); dr = s.exists() ? s.data() : null; } catch (_) {}
             const ch = chargesMap[id], prev = (ch && ch.items) || (dr && dr.items) || [];
-            const rows = document.createDocumentFragment();
-            (e.items || []).forEach((it, i) => {
-                const p = prev.find(x => x.itemId === it.itemId), v = p ? p.unitPrice : (it.unitPrice == null ? "" : it.unitPrice);
-                rows.appendChild(html`<tr><td>${it.name}<div class="small text-muted">${it.category}</div></td><td>${it.qty}</td><td>${it.unitPrice == null ? "—" : naira(it.unitPrice)}</td>
-                <td style="width:150px"><input type="number" min="0" step="0.01" class="form-control form-control-sm ce-price" data-i="${i}" value="${v}"></td><td class="ce-line text-end fw-bold" data-i="${i}"></td></tr>`);
-            });
+            const rows = (e.items || []).map((it, i) => { const p = prev.find(x => x.itemId === it.itemId), v = p ? p.unitPrice : (it.unitPrice == null ? "" : it.unitPrice);
+                return `<tr><td>${escapeHtml(it.name)}<div class="small text-muted">${escapeHtml(it.category)}</div></td><td>${it.qty}</td><td>${it.unitPrice == null ? "—" : naira(it.unitPrice)}</td>
+                <td style="width:150px"><input type="number" min="0" step="0.01" class="form-control form-control-sm ce-price" data-i="${i}" value="${v}"></td><td class="ce-line text-end fw-bold" data-i="${i}"></td></tr>`; }).join("");
             const locked = ch && ch.paidAmount > 0;
-            $("ienqBody").replaceChildren(html`<div class="detail-grid mb-3 grid w-full grid-cols-1 gap-2 text-sm sm:grid-cols-2"><div class="min-w-0"><strong>Parent:</strong> ${e.parentName || ""}</div><div class="min-w-0"><strong>Email:</strong> ${e.parentEmail || ""}</div>
-                <div class="min-w-0"><strong>Student:</strong> ${e.childName}</div><div class="min-w-0"><strong>Class:</strong> ${e.classInterest}</div>
-                <div class="min-w-0"><strong>Session / Term:</strong> ${e.session || ""} · ${e.term || ""}</div><div class="min-w-0"><strong>Status:</strong> <span class="bill-pill ${ENQ_PILL[e.status] || "none"}">${(ENQ_STATUS[e.status] || e.status).toUpperCase()}</span></div>
-                ${e.notes ? html`<div class="col-span-full"><strong>Parent's note:</strong> ${e.notes}</div>` : ""}</div>
-                <div class="table-responsive w-full overflow-x-auto"><table class="table table-sm align-middle"><thead><tr><th>Item</th><th>Qty</th><th>Listed price</th><th>Confirmed price (₦)</th><th class="text-end">Line total</th></tr></thead><tbody>${rows}</tbody></table></div>
-                <div class="mb-2 grid w-full grid-cols-1 gap-2 md:grid-cols-12"><div class="min-w-0 md:col-span-4"><label class="form-label fw-bold small">Additional charge / outstanding balance (₦)</label><input type="number" min="0" step="0.01" id="ceExtra" class="form-control filter-input" value="${(ch && ch.additionalBalance) || (dr && dr.additionalBalance) || 0}"></div>
-                <div class="min-w-0 md:col-span-8"><label class="form-label fw-bold small">Reason (required if you changed a listed price)</label><input type="text" id="ceReason" maxlength="150" class="form-control filter-input" value="${(dr && dr.reason) || e.adjustmentReason || ""}"></div></div>
+            $("ienqBody").innerHTML = `<div class="row g-2 small mb-3"><div class="col-12 col-md-6"><strong>Parent:</strong> ${escapeHtml(e.parentName || "")}</div><div class="col-12 col-md-6"><strong>Email:</strong> ${escapeHtml(e.parentEmail || "")}</div>
+                <div class="col-12 col-md-6"><strong>Student:</strong> ${escapeHtml(e.childName)}</div><div class="col-12 col-md-6"><strong>Class:</strong> ${escapeHtml(e.classInterest)}</div>
+                <div class="col-12 col-md-6"><strong>Session / Term:</strong> ${escapeHtml(e.session || "")} · ${escapeHtml(e.term || "")}</div><div class="col-12 col-md-6"><strong>Status:</strong> <span class="bill-pill ${ENQ_PILL[e.status] || "none"}">${(ENQ_STATUS[e.status] || e.status).toUpperCase()}</span></div>
+                ${e.notes ? `<div class="col-12"><strong>Parent's note:</strong> ${escapeHtml(e.notes)}</div>` : ""}</div>
+                <div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>Item</th><th>Qty</th><th>Listed price</th><th>Confirmed price (₦)</th><th class="text-end">Line total</th></tr></thead><tbody>${rows}</tbody></table></div>
+                <div class="row g-2 mb-2"><div class="col-md-4"><label class="form-label fw-bold small">Additional charge / outstanding balance (₦)</label><input type="number" min="0" step="0.01" id="ceExtra" class="form-control filter-input" value="${(ch && ch.additionalBalance) || (dr && dr.additionalBalance) || 0}"></div>
+                <div class="col-md-8"><label class="form-label fw-bold small">Reason (required if you changed a listed price)</label><input type="text" id="ceReason" maxlength="150" class="form-control filter-input" value="${escapeHtml((dr && dr.reason) || e.adjustmentReason || "")}"></div></div>
                 <div class="p-3 bg-light rounded border mb-3" id="ceTotals"></div>
-                <label class="form-label fw-bold small">Remarks / instructions to the parent</label><textarea id="ceRemarks" class="form-control filter-input mb-3" rows="2" maxlength="500">${(dr && dr.remarks) || e.adminRemarks || ""}</textarea>
-                <div class="flex w-full flex-col gap-2 md:flex-row md:items-end"><div class="w-full md:w-5/12"><label class="form-label fw-bold small">Decision</label><select id="ceStatus" class="form-select filter-select">
+                <label class="form-label fw-bold small">Remarks / instructions to the parent</label><textarea id="ceRemarks" class="form-control filter-input mb-3" rows="2" maxlength="500">${escapeHtml((dr && dr.remarks) || e.adminRemarks || "")}</textarea>
+                <div class="row g-2 align-items-end"><div class="col-md-5"><label class="form-label fw-bold small">Decision</label><select id="ceStatus" class="form-select filter-select">
                     <option value="under_review">Under Review (save only)</option><option value="awaiting_payment">Approved · Awaiting Payment</option><option value="rejected">Rejected</option></select></div>
-                <div class="flex w-full flex-col gap-2 md:w-7/12 md:flex-row"><button class="btn btn-outline-secondary w-full fw-bold md:w-auto md:flex-1" id="btnEnqSave">Save Review</button><button class="btn btn-view-action w-full fw-bold md:w-auto md:flex-1" id="btnEnqSend">SEND TO PARENT</button></div></div>
-                ${locked ? html`<div class="small text-danger mt-2">Payments of ${naira(ch.paidAmount)} have already been verified for this charge. Re-sending keeps them.</div>` : ""}
-                <div class="small text-muted mt-2">The parent sees nothing until you press SEND TO PARENT. A sent charge appears in the parent's ledger under Additional Fees &amp; Activity Charges.</div>`);
+                <div class="col-md-7 d-flex gap-2"><button class="btn btn-outline-secondary fw-bold flex-fill" id="btnEnqSave">Save Review</button><button class="btn btn-view-action fw-bold flex-fill" id="btnEnqSend">SEND TO PARENT</button></div></div>
+                ${locked ? `<div class="small text-danger mt-2">Payments of ${naira(ch.paidAmount)} have already been verified for this charge. Re-sending keeps them.</div>` : ""}
+                <div class="small text-muted mt-2">The parent sees nothing until you press SEND TO PARENT. A sent charge appears in the parent's ledger under Additional Fees &amp; Activity Charges.</div>`;
             if (e.status === "rejected") $("ceStatus").value = "rejected"; else if (["awaiting_payment", "approved"].includes(e.status)) $("ceStatus").value = "awaiting_payment";
             const calc = () => { let sum = 0; document.querySelectorAll(".ce-price").forEach(inp => { const q = e.items[inp.dataset.i].qty, v = Number(inp.value), line = Number.isFinite(v) && inp.value !== "" ? round2(v * q) : 0;
                     document.querySelector(`.ce-line[data-i="${inp.dataset.i}"]`).textContent = inp.value === "" ? "—" : naira(line); sum += line; });
                 const extra = Math.max(0, Number($("ceExtra").value) || 0);
-                $("ceTotals").replaceChildren(html`<div class="bill-total-line fw-normal"><span>Confirmed items</span><span>${naira(sum)}</span></div><div class="bill-total-line fw-normal"><span>Additional balance</span><span>${naira(extra)}</span></div><div class="bill-total-line"><span>Total payable</span><span>${naira(round2(sum + extra))}</span></div>`); };
+                $("ceTotals").innerHTML = `<div class="bill-total-line fw-normal"><span>Confirmed items</span><span>${naira(sum)}</span></div><div class="bill-total-line fw-normal"><span>Additional balance</span><span>${naira(extra)}</span></div><div class="bill-total-line"><span>Total payable</span><span>${naira(round2(sum + extra))}</span></div>`; };
             document.querySelectorAll(".ce-price").forEach(i => i.addEventListener("input", calc)); $("ceExtra").addEventListener("input", calc); calc();
             $("btnEnqSave").onclick = () => saveEnquiry(e, false); $("btnEnqSend").onclick = () => saveEnquiry(e, true);
             bootstrap.Modal.getOrCreateInstance($("ienqModal")).show();
@@ -1318,17 +1138,12 @@ tailwind.config = {
         }
         async function saveEnquiry(e, send) {
             const f = readEnqForm(e), u = auth.currentUser, now = serverTimestamp(), eRef = doc(db, "itemEnquiries", e.id);
-            const btn = $(send ? "btnEnqSend" : "btnEnqSave"), other = $(send ? "btnEnqSave" : "btnEnqSend");
-            if ((btn && btn.disabled) || (other && other.disabled)) return;
             if (!send) {
                 if (f.decision !== "under_review") return toast("To approve or reject, press SEND TO PARENT.", "danger");
-                startBusy(btn, "Saving..."); startBusy(other, "Saving...");
                 try { await setDoc(doc(db, "enquiryDrafts", e.id), { items: f.items, additionalBalance: f.extra, reason: f.reason, remarks: f.remarks, updatedBy: u.email, updatedAt: now });
                     if (e.status === "pending_review") await updateDoc(eRef, { status: "under_review", updatedAt: now });
                     toast("Review saved. The parent cannot see it yet."); bootstrap.Modal.getInstance($("ienqModal")).hide(); }
-                catch (err) { console.warn("Could not save enquiry review failed", err && err.code ? err.code : ""); toast(friendlyWriteError(err), "danger"); }
-                finally { endBusy(btn); endBusy(other); }
-                return;
+                catch (err) { toast("Could not save: " + (err.code || err.message), "danger"); } return;
             }
             const reject = f.decision === "rejected";
             if (f.decision === "under_review") return toast("Choose Approved or Rejected before sending.", "danger");
@@ -1339,7 +1154,7 @@ tailwind.config = {
                 if (f.changed && f.reason.length < 3) return toast("Please give a reason for the changed price.", "danger");
             }
             if (!confirm(reject ? `Send the rejection for ${e.childName} to the parent?` : `Send ${naira(f.total)} to the parent of ${e.childName}? It will appear in their ledger as payable.`)) return;
-            startBusy(btn, "Sending..."); startBusy(other, "Sending...");
+            const btn = $("btnEnqSend"); btn.disabled = true;
             try {
                 await runTransaction(db, async tx => {
                     const cRef = doc(db, "additionalCharges", e.id), cS = await tx.get(cRef), old = cS.exists() ? cS.data() : null;
@@ -1354,25 +1169,18 @@ tailwind.config = {
                     tx.set(doc(collection(eRef, "audit")), { action: reject ? "rejected" : (old ? "resent" : "sent"), previousStatus: e.status, newStatus: upd.status, previousTotal: old ? old.totalPayable : null, newTotal: reject ? null : f.total, items: f.items, remarks: f.remarks, reason: f.reason, byUid: u.uid, byEmail: u.email, at: now });
                 });
                 toast(reject ? "Rejection sent to the parent." : "Sent to the parent."); bootstrap.Modal.getInstance($("ienqModal")).hide();
-            } catch (err) { console.warn("Could not send enquiry failed", err && err.code ? err.code : ""); toast(friendlyWriteError(err), "danger"); }
-            finally { endBusy(btn); endBusy(other); }
+            } catch (err) { toast("Could not send: " + (err.code || err.message), "danger"); } finally { btn.disabled = false; }
         }
 
         function initAdminExtras() {
-            const plainOpts = values => { const f = document.createDocumentFragment(); values.forEach(v => f.appendChild(html`<option>${v}</option>`)); return f; };
-            const valueOpts = pairs => { const f = document.createDocumentFragment(); pairs.forEach(([k, v]) => f.appendChild(html`<option value="${k}">${v}</option>`)); return f; };
-            $("lkCat").replaceChildren(html`<option value="">All categories</option><option>School Fees</option>${plainOpts(ITEM_CATS)}`);
-            $("lkClass").replaceChildren(html`<option value="">All classes</option>${valueOpts(Object.keys(CATS).map(c => [c, CATS[c].name]))}`);
-            $("itFilterCat").replaceChildren(html`<option value="">All categories</option>${plainOpts(ITEM_CATS)}`);
-            $("itCat").replaceChildren(plainOpts(ITEM_CATS));
-            $("itBilling").replaceChildren(valueOpts(Object.entries(BILLING)));
-            const clsLabels = document.createDocumentFragment();
-            Object.keys(CATS).forEach(c => clsLabels.appendChild(html`<label><input type="checkbox" class="it-cls me-1" value="${c}">${CATS[c].name}</label>`));
-            $("itClasses").replaceChildren(clsLabels);
-            const termLabels = document.createDocumentFragment();
-            Object.entries(TERMS).forEach(([k, v]) => termLabels.appendChild(html`<label><input type="checkbox" class="it-term me-1" value="${k}">${v}</label>`));
-            $("itTerms").replaceChildren(termLabels);
-            $("ieStatus").replaceChildren(html`<option value="">All statuses</option>${valueOpts(Object.entries(ENQ_STATUS))}`);
+            $("lkCat").innerHTML = `<option value="">All categories</option><option>School Fees</option>` + ITEM_CATS.map(c => `<option>${c}</option>`).join("");
+            $("lkClass").innerHTML = `<option value="">All classes</option>` + Object.keys(CATS).map(c => `<option value="${c}">${CATS[c].name}</option>`).join("");
+            $("itFilterCat").innerHTML = `<option value="">All categories</option>` + ITEM_CATS.map(c => `<option>${c}</option>`).join("");
+            $("itCat").innerHTML = ITEM_CATS.map(c => `<option>${c}</option>`).join("");
+            $("itBilling").innerHTML = Object.entries(BILLING).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+            $("itClasses").innerHTML = Object.keys(CATS).map(c => `<label><input type="checkbox" class="it-cls me-1" value="${c}">${CATS[c].name}</label>`).join("");
+            $("itTerms").innerHTML = Object.entries(TERMS).map(([k, v]) => `<label><input type="checkbox" class="it-term me-1" value="${k}">${v}</label>`).join("");
+            $("ieStatus").innerHTML = `<option value="">All statuses</option>` + Object.entries(ENQ_STATUS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
             ["lkQuery", "lkCat", "lkClass", "lkTerm"].forEach(i => $(i).addEventListener(i === "lkQuery" ? "input" : "change", renderLookup));
             ["itSearch", "itFilterCat"].forEach(i => $(i).addEventListener(i === "itSearch" ? "input" : "change", renderItems));
             ["ieSearch", "ieStatus", "ieFrom"].forEach(i => $(i).addEventListener(i === "ieSearch" ? "input" : "change", renderItemEnqs));
@@ -1380,18 +1188,15 @@ tailwind.config = {
             $("itTable").addEventListener("click", async ev => {
                 const ed = ev.target.closest("[data-edit]"), tg = ev.target.closest("[data-toggle]"), dl = ev.target.closest("[data-del]");
                 if (ed) openItemModal(ed.dataset.edit);
-                if (dl) deleteItem(dl.dataset.del, dl);
+                if (dl) deleteItem(dl.dataset.del);
                 if (tg) { const id = tg.dataset.toggle, d = catalog[id], en = d.enabled === false;
-                    if (tg.disabled) return;
-                    startBusy(tg, "Saving...");
                     try { await updateDoc(doc(db, "catalogItems", id), { enabled: en, updatedAt: serverTimestamp(), updatedBy: auth.currentUser.email }); await catAudit(en ? "enable" : "disable", id, { enabled: !en }, { enabled: en }); }
-                    catch (e) { console.warn("Could not toggle item failed", e && e.code ? e.code : ""); toast(friendlyWriteError(e), "danger"); }
-                    finally { endBusy(tg); } }
+                    catch (e) { toast("Could not update: " + (e.code || e.message), "danger"); } }
             });
             $("ieTable").addEventListener("click", ev => { const b = ev.target.closest("[data-enq]"); if (b) openEnq(b.dataset.enq); });
-            onSnapshot(collection(db, "catalogItems"), snap => { catalog = {}; snap.docs.forEach(d => catalog[d.id] = d.data()); renderLookup(); renderItems(); }, err => console.warn("catalogItems listener failed", err && err.code ? err.code : ""));
-            onSnapshot(query(collection(db, "itemEnquiries"), orderBy("createdAt", "desc")), snap => { itemEnqs = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderItemEnqs(); }, err => { console.warn("itemEnquiries listener failed", err && err.code ? err.code : ""); render($("ieTable"), `<tr><td colspan="7" class="text-center py-4 text-danger">Could not load enquiries. Please try again later.</td></tr>`); });
-            onSnapshot(collection(db, "additionalCharges"), snap => { chargesMap = {}; snap.docs.forEach(d => chargesMap[d.id] = d.data()); }, err => console.warn("additionalCharges listener failed", err && err.code ? err.code : ""));
+            onSnapshot(collection(db, "catalogItems"), snap => { catalog = {}; snap.docs.forEach(d => catalog[d.id] = d.data()); renderLookup(); renderItems(); }, err => console.error("catalogItems:", err));
+            onSnapshot(query(collection(db, "itemEnquiries"), orderBy("createdAt", "desc")), snap => { itemEnqs = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderItemEnqs(); }, err => { $("ieTable").innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger">Could not load: ${escapeHtml(err.code || err.message)}</td></tr>`; });
+            onSnapshot(collection(db, "additionalCharges"), snap => { chargesMap = {}; snap.docs.forEach(d => chargesMap[d.id] = d.data()); }, err => console.error("additionalCharges:", err));
             renderLookup(); renderItems(); renderItemEnqs();
         }
 
@@ -1404,44 +1209,3 @@ tailwind.config = {
                 "'": '&#39;'
             }[match]));
         }
-  })();
-
-
-(function () {
-            document.querySelectorAll('#dashboardTabs [data-bs-toggle="tab"]').forEach(function (btn) {
-                btn.addEventListener('shown.bs.tab', function () {
-                    try { btn.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); } catch (e) {}
-                });
-            });
-        })();
-
-(function () {
-            const nav = document.getElementById('adminNav');
-            const toggle = document.getElementById('btnNavToggle');
-            const closeBtn = document.getElementById('btnNavClose');
-            const backdrop = document.getElementById('navBackdrop');
-            if (!nav || !toggle || !backdrop) return;
-
-            function setNavOpen(open) {
-                nav.classList.toggle('-translate-x-full', !open);
-                nav.classList.toggle('translate-x-0', open);
-                backdrop.classList.toggle('opacity-0', !open);
-                backdrop.classList.toggle('opacity-100', open);
-                backdrop.classList.toggle('pointer-events-none', !open);
-                toggle.setAttribute('aria-expanded', String(open));
-                document.body.style.overflow = open ? 'hidden' : '';
-            }
-
-            toggle.addEventListener('click', () => setNavOpen(!nav.classList.contains('translate-x-0')));
-            if (closeBtn) closeBtn.addEventListener('click', () => setNavOpen(false));
-            backdrop.addEventListener('click', () => setNavOpen(false));
-            document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setNavOpen(false); });
-            document.querySelectorAll('#dashboardTabs [data-bs-toggle="tab"]').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    if (window.matchMedia('(max-width: 767px)').matches) setNavOpen(false);
-                });
-            });
-            window.addEventListener('resize', () => {
-                if (window.matchMedia('(min-width: 768px)').matches) setNavOpen(false);
-            });
-        })();

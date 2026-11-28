@@ -1,6 +1,39 @@
-/* Extracted from index.html — embedded application logic. */
+/* ==========================================================
+   Tulip Spring Schools | Home Page
+   Script: script1.js  (blocks run in the same order as before)
+   Needs the Firebase compat SDK scripts loaded first (see index.html head)
+   ========================================================== */
 
-document.addEventListener('DOMContentLoaded', function() {
+/* ---- Firebase initialization (one app, one Firestore, one Auth shared by the whole page) ---- */
+    (function () {
+      'use strict';
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyAi_YiOBj0KJmguH0LY3aeazUNvaR7y_zY",
+        authDomain: "tulip-spring.firebaseapp.com",
+        projectId: "tulip-spring",
+        storageBucket: "tulip-spring.firebasestorage.app",
+        messagingSenderId: "593548439553",
+        appId: "1:593548439553:web:8eefb9084511b482a5d000"
+      };
+
+      const firebase = window.firebase;
+      if (!firebase) {
+        console.error('Firebase SDK could not be loaded.');
+        return;
+      }
+
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+
+      window.firebaseApp = firebase.app();
+      window.db = firebase.firestore();
+      window.auth = firebase.auth();
+    })();
+
+/* ---- Master script: mobile menu, hero, sliders and page interactions ---- */
+    document.addEventListener('DOMContentLoaded', function() {
       
       // ==========================================
       // 1. MOBILE MENU TOGGLE
@@ -11,17 +44,14 @@ document.addEventListener('DOMContentLoaded', function() {
       if (hamburger && navLinks) {
         hamburger.addEventListener('click', function(e) {
           e.stopPropagation();
-          const isOpen = !navLinks.classList.contains('open');
-          hamburger.classList.toggle('open', isOpen);
-          navLinks.classList.toggle('open', isOpen);
-          hamburger.setAttribute('aria-expanded', String(isOpen));
+          hamburger.classList.toggle('open');
+          navLinks.classList.toggle('open');
         });
 
         navLinks.querySelectorAll('a').forEach(function(link) {
           link.addEventListener('click', function() {
             hamburger.classList.remove('open');
             navLinks.classList.remove('open');
-            hamburger.setAttribute('aria-expanded', 'false');
           });
         });
 
@@ -29,10 +59,101 @@ document.addEventListener('DOMContentLoaded', function() {
           if (!navLinks.contains(e.target) && !hamburger.contains(e.target)) {
             hamburger.classList.remove('open');
             navLinks.classList.remove('open');
-            hamburger.setAttribute('aria-expanded', 'false');
           }
         });
       }
+
+      // ==========================================
+      // 1b. NAV ACTIVE STATE (persistent gold underline + hover gold text)
+      //     Eligible: Home, About, Academics, Uniform, Campus Tour,
+      //     Admissions, Contact. Discover, Fees&Portal and Apply Now are
+      //     deliberately excluded by the .nav-link hook + hash-only filter.
+      // ==========================================
+      const navTargetLinks = Array.from(document.querySelectorAll('.nav-links .nav-link'))
+        .filter(function(link) {
+          const href = link.getAttribute('href') || '';
+          return href.charAt(0) === '#' &&
+                 !link.classList.contains('nav-excluded') &&
+                 !link.classList.contains('nav-cta');
+        });
+      const navSectionIds = navTargetLinks
+        .map(function(link) { return (link.getAttribute('href') || '').slice(1); })
+        .filter(Boolean);
+      const navSections = navSectionIds
+        .map(function(id) { return document.getElementById(id); })
+        .filter(Boolean);
+
+      function setActiveNavById(id) {
+        if (!id) return;
+        navTargetLinks.forEach(function(link) {
+          const href = (link.getAttribute('href') || '').replace('#', '');
+          const isActive = href === id;
+          link.classList.toggle('active', isActive);
+          if (isActive) {
+            link.setAttribute('aria-current', 'true');
+          } else {
+            link.removeAttribute('aria-current');
+          }
+        });
+      }
+
+      // Globally available for inline HTML handlers and other scripts.
+      window.setActiveNavById = setActiveNavById;
+
+      navTargetLinks.forEach(function(link) {
+        link.addEventListener('click', function() {
+          const id = (link.getAttribute('href') || '').replace('#', '');
+          if (id) setActiveNavById(id);
+        });
+      });
+
+      if (navSections.length && 'IntersectionObserver' in window) {
+        const visibleSections = new Map();
+        const navObserver = new IntersectionObserver(function(entries) {
+          entries.forEach(function(entry) {
+            if (entry.isIntersecting) {
+              visibleSections.set(entry.target.id, entry.intersectionRatio);
+            } else {
+              visibleSections.delete(entry.target.id);
+            }
+          });
+
+          let bestId = '';
+          let bestRatio = -1;
+          visibleSections.forEach(function(ratio, id) {
+            if (ratio > bestRatio) {
+              bestRatio = ratio;
+              bestId = id;
+            }
+          });
+
+          if (bestId) {
+            setActiveNavById(bestId);
+          } else {
+            // Fallback: pick the section closest above viewport top
+            let fallbackId = navSectionIds[0] || 'home';
+            let minDistance = Infinity;
+            navSections.forEach(function(section) {
+              const rect = section.getBoundingClientRect();
+              const distance = Math.abs(rect.top);
+              if (rect.top <= 120 && distance < minDistance) {
+                minDistance = distance;
+                fallbackId = section.id;
+              }
+            });
+            setActiveNavById(fallbackId);
+          }
+        }, {
+          root: null,
+          rootMargin: '-20% 0px -65% 0px',
+          threshold: [0, 0.1, 0.25, 0.5, 0.75]
+        });
+
+        navSections.forEach(function(section) { navObserver.observe(section); });
+      }
+
+      // Ensure default active state on load
+      setActiveNavById('home');
 
       // ==========================================
       // 2. NAVBAR SCROLL, BACK-TO-TOP, & SMART SOCIAL BAR
@@ -40,6 +161,32 @@ document.addEventListener('DOMContentLoaded', function() {
       const navbar         = document.getElementById('navbar');
       const backToTop      = document.getElementById('backToTop');
       const socialFloatBar = document.getElementById('socialFloatBar');
+
+      /* Smart Social Bar: desktop / tablet reading-zone gate.
+         Mobile CSS removes the bar entirely, so the early return skips all
+         layout reads and class writes below 768px. Navbar and back-to-top
+         scroll behaviour above remain active at every viewport width. */
+      function updateSocialBarVisibility(scrollY) {
+        if (!socialFloatBar) return;
+
+        if (window.innerWidth < 768) {
+          // Drop any stale desktop state so it cannot flash back on after a
+          // resize from desktop to mobile.
+          if (socialFloatBar.classList.contains('visible')) {
+            socialFloatBar.classList.remove('visible');
+          }
+          return;
+        }
+
+        const windowHeight   = window.innerHeight;
+        const documentHeight = document.body.scrollHeight;
+
+        if (scrollY > 300 && (scrollY + windowHeight) < (documentHeight - 150)) {
+          socialFloatBar.classList.add('visible');
+        } else {
+          socialFloatBar.classList.remove('visible');
+        }
+      }
 
       window.addEventListener('scroll', function() {
         const scrollY = window.scrollY;
@@ -54,18 +201,18 @@ document.addEventListener('DOMContentLoaded', function() {
           else backToTop.classList.remove('visible');
         }
 
-        // Smart Social Bar (Reading Zone only)
-        if (socialFloatBar) {
-          const windowHeight   = window.innerHeight;
-          const documentHeight = document.body.scrollHeight;
-          
-          if (scrollY > 300 && (scrollY + windowHeight) < (documentHeight - 150)) {
-            socialFloatBar.classList.add('visible');
-          } else {
-            socialFloatBar.classList.remove('visible');
-          }
-        }
+        // Smart Social Bar (desktop reading zone only)
+        updateSocialBarVisibility(scrollY);
       });
+
+      // Re-evaluate on resize / orientation change so crossing the 768px
+      // breakpoint restores the correct visibility state without a scroll.
+      window.addEventListener('resize', function() {
+        updateSocialBarVisibility(window.scrollY);
+      });
+
+      // Restore correct state on load for deep links and restored scroll.
+      updateSocialBarVisibility(window.scrollY);
 
       if (backToTop) {
         backToTop.addEventListener('click', function() {
@@ -79,13 +226,34 @@ document.addEventListener('DOMContentLoaded', function() {
       const heroSection = document.querySelector('.hero');
       const textSlides  = document.querySelectorAll('#textSlides .slide');
       const bgSlides    = document.querySelectorAll('#bgSlider .hero-slide');
-      const dots        = document.querySelectorAll('.dot');
+      const dots        = document.querySelectorAll('#sliderDots .dot');
       const prevBtn     = document.getElementById('prevBtn');
       const nextBtn     = document.getElementById('nextBtn');
 
       let currentIndex = 0;
       let slideTimer   = null;
       const SLIDE_DURATION = 6000;
+
+      /* Canonical desktop geometry for the pill indicators. The responsive
+         < 768px sizing lives in css/css1.css so these inline values stay the
+         single source of truth for the active/inactive states. */
+      const DOT_ACTIVE_STYLE =
+        'width: 24px; height: 8px; border-radius: 4px; background: #f59e0b; transition: all 0.3s ease; background-color: #f59e0b;';
+      const DOT_INACTIVE_STYLE =
+        'width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.45); cursor: pointer; transition: all 0.3s ease; background-color: rgba(255, 255, 255, 0.45);';
+
+      function syncDotIndicators(index) {
+        dots.forEach(function(dot, i) {
+          const isActive = (i === index);
+          dot.classList.toggle('active', isActive);
+          dot.style.cssText = isActive ? DOT_ACTIVE_STYLE : DOT_INACTIVE_STYLE;
+          if (isActive) {
+            dot.setAttribute('aria-current', 'true');
+          } else {
+            dot.removeAttribute('aria-current');
+          }
+        });
+      }
 
       function goToSlide(index) {
         if (textSlides.length === 0 || bgSlides.length === 0) return;
@@ -109,14 +277,8 @@ document.addEventListener('DOMContentLoaded', function() {
           bgSlides[index].classList.add('active');
         }
 
-        // Dots
-        dots.forEach(function(dot, i) {
-          dot.classList.remove('active');
-          dot.setAttribute('aria-current', i === index ? 'true' : 'false');
-        });
-        if (dots[index]) {
-          dots[index].classList.add('active');
-        }
+        // Dots — class, inline geometry and ARIA stay in sync with the slide index
+        syncDotIndicators(index);
 
         // Activate text after short delay
         setTimeout(function() {
@@ -170,20 +332,28 @@ document.addEventListener('DOMContentLoaded', function() {
         });
       }
       dots.forEach(function(dot) {
-        function activateDot() {
+        dot.addEventListener('click', function() {
           stopSlider();
           const targetIndex = parseInt(dot.getAttribute('data-index'), 10);
           if (!isNaN(targetIndex)) goToSlide(targetIndex);
           startSlider();
-        }
-        dot.addEventListener('click', activateDot);
+        });
+
+        // Keyboard parity for the tappable pill indicators.
         dot.addEventListener('keydown', function(e) {
-          if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
-            e.preventDefault();
-            activateDot();
-          }
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          e.preventDefault();
+          dot.click();
         });
       });
+
+      // Apply the Slide 1 pill state immediately and keep the controls
+      // reachable from HTML attributes / external scripts.
+      syncDotIndicators(currentIndex);
+      window.goToSlide = goToSlide;
+      window.nextSlide = nextSlide;
+      window.prevSlide = prevSlide;
+      window.syncCarouselIndicators = syncDotIndicators;
 
       // SMART HERO OBSERVER
       if (heroSection && 'IntersectionObserver' in window) {
@@ -208,6 +378,51 @@ document.addEventListener('DOMContentLoaded', function() {
       } else {
         // Fallback
         startSlider();
+      }
+
+      // ==========================================
+      // reCAPTCHA v3 HELPER (invisible / zero friction)
+      // Resolves a token silently. If the library is blocked, offline or slow,
+      // an empty token is returned so legitimate enquiries are never held up.
+      // ==========================================
+      const RECAPTCHA_SITE_KEY = '6LcU0zMuAAAAAJoxXyVZ5e5kNWQi3y99oARzkba8';
+
+      function getRecaptchaToken(action) {
+        return new Promise(function (resolve) {
+          const recaptcha = window.grecaptcha;
+          if (!recaptcha || typeof recaptcha.ready !== 'function' ||
+              typeof recaptcha.execute !== 'function') {
+            resolve('');
+            return;
+          }
+
+          let finished = false;
+          const timer = setTimeout(function () { finish(''); }, 8000);
+
+          function finish(token) {
+            if (finished) return;
+            finished = true;
+            clearTimeout(timer);
+            resolve(token || '');
+          }
+
+          try {
+            recaptcha.ready(function () {
+              try {
+                const result = recaptcha.execute(RECAPTCHA_SITE_KEY, { action: action });
+                if (result && typeof result.then === 'function') {
+                  result.then(finish).catch(function () { finish(''); });
+                } else {
+                  finish('');
+                }
+              } catch (err) {
+                finish('');
+              }
+            });
+          } catch (err) {
+            finish('');
+          }
+        });
       }
 
       // ==========================================
@@ -238,41 +453,6 @@ document.addEventListener('DOMContentLoaded', function() {
       }
       function isValidEmail(v) {
         return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
-      }
-      function getRecaptchaToken(action) {
-        return new Promise(function (resolve) {
-          var settled = false;
-          function finish(token) {
-            if (settled) return;
-            settled = true;
-            resolve(token || '');
-          }
-          try {
-            if (!window.grecaptcha || typeof window.grecaptcha.ready !== 'function' || typeof window.grecaptcha.execute !== 'function') {
-              finish('');
-              return;
-            }
-            var timeoutId = setTimeout(function () {
-              console.warn('reCAPTCHA timed out; continuing without token.');
-              finish('');
-            }, 4000);
-            window.grecaptcha.ready(function () {
-              window.grecaptcha.execute('6LcU0zMuAAAAAJoxXyVZ5e5kNWQi3y99oARzkba8', { action: action })
-                .then(function (token) {
-                  clearTimeout(timeoutId);
-                  finish(token);
-                })
-                .catch(function (err) {
-                  clearTimeout(timeoutId);
-                  console.warn('reCAPTCHA execute failed; continuing without token.', err);
-                  finish('');
-                });
-            });
-          } catch (err) {
-            console.warn('reCAPTCHA unavailable; continuing without token.', err);
-            finish('');
-          }
-        });
       }
       /* helpers end */
 
@@ -341,94 +521,90 @@ document.addEventListener('DOMContentLoaded', function() {
           return !firstBad;
         }
 
-        // One submission at a time: disable immediately, re-enable only once the
-        // asynchronous save has settled (success OR failure).
-        let enquirySubmitting = false;
-        function setEnquiryBusy(busy) {
-          enquirySubmitting = busy;
-          submitBtn.disabled = busy;
-          submitBtn.replaceChildren();
-          if (busy) {
-            const spinner = document.createElement('span');
-            spinner.className = 'spinner-border spinner-border-sm me-2';
-            spinner.setAttribute('role', 'status');
-            spinner.setAttribute('aria-hidden', 'true');
-            submitBtn.appendChild(spinner);
-            submitBtn.appendChild(document.createTextNode('Sending...'));
-          } else {
-            submitBtn.appendChild(document.createTextNode('Submit Admission Enquiry \u2192'));
-          }
-        }
+        const submitLabelHtml = submitBtn.innerHTML;
 
-        enquiryForm.addEventListener('submit', async function (e) {
+        enquiryForm.addEventListener('submit', function (e) {
           e.preventDefault();
-          if (enquirySubmitting) return;
-          setEnquiryBusy(true);
+          if (submitBtn.disabled) return;
           statusBox.textContent = '';
           statusBox.className = 'form-status';
 
-          try {
-            // Bots fill the hidden field. Pretend success, send nothing.
-            if (trapInput && trapInput.value) return;
+          // Bots fill the hidden field. Pretend success, send nothing.
+          if (trapInput && trapInput.value) return;
 
-            if (!validateAll()) return;
+          if (!validateAll()) return;
 
-            const recaptchaToken = await getRecaptchaToken('submit_enquiry');
+          const name  = nameInput.value.trim();
+          const phone = normalizePhone(phoneInput.value);
+          const email = emailInput.value.trim() || 'Not provided';
+          const cls   = classInput.value;
+          const msg   = msgInput.value.trim() || 'No additional message.';
 
-            const name  = nameInput.value.trim();
-            const phone = normalizePhone(phoneInput.value);
-            const email = emailInput.value.trim() || 'Not provided';
-            const cls   = classInput.value;
-            const msg   = msgInput.value.trim() || 'No additional message.';
+          // Data saved to Firestore (empty string when a field was left blank)
+          const enquiryData = {
+            parentName: name,
+            phone: phone,
+            email: emailInput.value.trim(),
+            classInterest: cls,
+            message: msgInput.value.trim()
+          };
 
-            // Data saved to Firestore (empty string when a field was left blank)
-            const enquiryData = {
-              parentName: name,
-              phone: phone,
-              email: emailInput.value.trim(),
-              classInterest: cls,
-              message: msgInput.value.trim()
-            };
+          const messageText =
+            '*TULIP SPRING SCHOOLS ENQUIRY*\n\n' +
+            '*Parent Name:* ' + name + '\n' +
+            '*Phone:* ' + phone + '\n' +
+            '*Email:* ' + email + '\n' +
+            '*Class of Interest:* ' + cls + '\n' +
+            '*Message:* ' + msg;
 
-            const messageText =
-              '*TULIP SPRING SCHOOLS ENQUIRY*\n\n' +
-              '*Parent Name:* ' + name + '\n' +
-              '*Phone:* ' + phone + '\n' +
-              '*Email:* ' + email + '\n' +
-              '*Class of Interest:* ' + cls + '\n' +
-              '*Message:* ' + msg;
+          const waUrl = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(messageText);
 
-            const waUrl = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(messageText);
+          // Immediate loading state — set before any asynchronous verification.
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Submitting...';
 
-            const win = window.open(waUrl, '_blank');
-            if (win) {
-              // Break the opener link to prevent tab-nabbing while keeping the
-              // popup handle so the form can be reset as before.
-              try { win.opener = null; } catch (e) { /* cross-origin window */ }
-              enquiryForm.reset();
-            } else {
-              // Popup blocked: keep what they typed and give a direct link
-              setStatus('error', 'Your browser blocked WhatsApp from opening.', waUrl, 'Tap here to continue on WhatsApp');
-            }
-
-            // Save a copy in the school's database (never blocks or breaks WhatsApp).
-            // Only a sanitized status code is logged; no payload or personal data.
-            if (typeof window.saveEnquiry === 'function') {
-              try {
-                await window.saveEnquiry(enquiryData);
-              } catch (err) {
-                console.warn('Enquiry save failed', err && err.code ? err.code : '');
-              }
-            }
-          } finally {
-            setEnquiryBusy(false);
+          // Open WhatsApp inside the original click gesture so pop-up blockers
+          // cannot interrupt the parent. No reCAPTCHA UI is ever displayed.
+          let win = null;
+          try { win = window.open(waUrl, '_blank'); } catch (err) { win = null; }
+          if (win) {
+            setStatus('success', 'Thank you! Please tap Send in WhatsApp to complete your enquiry.');
+            enquiryForm.reset();
+          } else {
+            // Popup blocked: keep what they typed and give a direct link
+            setStatus('error', 'Your browser blocked WhatsApp from opening.', waUrl, 'Tap here to continue on WhatsApp');
           }
+
+          // Silent reCAPTCHA v3 check, then save the enquiry with its token.
+          getRecaptchaToken('submit_enquiry')
+            .then(function (token) {
+              if (typeof window.saveEnquiry !== 'function') return;
+              const verifiedEnquiryData = Object.assign({}, enquiryData, {
+                recaptchaToken: token,
+                recaptchaAction: 'submit_enquiry'
+              });
+              const savePromise = window.saveEnquiry(verifiedEnquiryData);
+              if (savePromise && typeof savePromise.catch === 'function') {
+                savePromise.catch(function (err) {
+                  console.error('Enquiry could not be saved:', err);
+                });
+              }
+            })
+            .catch(function (err) {
+              // Verification problems stay in the console, never in the parent's UI.
+              console.warn('Enquiry verification was skipped:', err);
+            })
+            .then(function () {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = submitLabelHtml;
+            });
         });
       }
 
     });
 
-(function () {
+/* ---- Footer: copyright year updates itself ---- */
+    (function () {
       var y = document.getElementById('copyrightYear');
       if (!y) return;
       var saved = '';
@@ -436,7 +612,8 @@ document.addEventListener('DOMContentLoaded', function() {
       y.textContent = /^\d{4}$/.test(saved) ? saved : new Date().getFullYear();
     })();
 
-document.addEventListener('DOMContentLoaded', function () {
+/* ---- Virtual tour video: autoplay, sound toggle, fullscreen ---- */
+    document.addEventListener('DOMContentLoaded', function () {
       var video  = document.getElementById('tourVideo');
       var muteBtn = document.getElementById('audioToggleBtn');
       var icon   = document.getElementById('audioIcon');
@@ -538,182 +715,68 @@ document.addEventListener('DOMContentLoaded', function () {
       video.addEventListener('webkitendfullscreen', onFullscreenChange);
 
       video.addEventListener('error', function () {
-        console.warn('Tour video failed to load. Check that skl1.mp4 is uploaded in the video folder and is H.264 (MP4).');
+        console.error('Tour video failed to load. Check that video/skl1.mp4 is uploaded and is H.264 (MP4).');
       });
     });
 
-  (async function () {
-    const { initializeApp } = await import("https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js");
-    const { getFirestore, collection, addDoc, serverTimestamp } = await import("https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js");
-    
-    
+/* ---- Firebase features: saveEnquiry() used by the enquiry form ---- */
+    (function () {
+      'use strict';
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyAi_YiOBj0KJmguH0LY3aeazUNvaR7y_zY",
-      authDomain: "tulip-spring.firebaseapp.com",
-      projectId: "tulip-spring",
-      storageBucket: "tulip-spring.firebasestorage.app",
-      messagingSenderId: "593548439553",
-      appId: "1:593548439553:web:8eefb9084511b482a5d000"
-    };
-
-    const db = getFirestore(initializeApp(firebaseConfig));
-
-    window.saveEnquiry = function (d) {
-      return addDoc(collection(db, "enquiries"), {
-        parentName: d.parentName,
-        phone: d.phone,
-        email: d.email,
-        classInterest: d.classInterest,
-        message: d.message,
-        status: "new",
-        createdAt: serverTimestamp()
-      });
-    };
-  })();
-
-
-  (async function () {
-    const { initializeApp } = await import("https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js");
-    const { getFirestore, doc, onSnapshot } = await import("https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js");
-      
-      
-
-      const firebaseConfig = {
-          apiKey: "AIzaSyAi_YiOBj0KJmguH0LY3aeazUNvaR7y_zY",
-          authDomain: "tulip-spring.firebaseapp.com",
-          projectId: "tulip-spring",
-          storageBucket: "tulip-spring.firebasestorage.app",
-          messagingSenderId: "593548439553",
-          appId: "1:593548439553:web:8eefb9084511b482a5d000"
-      };
-
-      const app = initializeApp(firebaseConfig);
-      const db = getFirestore(app);
-
-      // Non-blocking real-time reader for the active session
-      onSnapshot(doc(db, "settings", "global"), (docSnap) => {
-          if (docSnap.exists()) {
-              // Footer year: admin-set 4-digit year, otherwise the current year
-              const yearSetting = docSnap.data().copyrightYear || "auto";
-              const footerYear = /^\d{4}$/.test(yearSetting) ? yearSetting : String(new Date().getFullYear());
-              const yearEl = document.getElementById('copyrightYear');
-              if (yearEl) yearEl.textContent = footerYear;
-              try { localStorage.setItem('ts_copyright_year', yearSetting); } catch (e) { /* ignore */ }
-          }
-          if (docSnap.exists() && docSnap.data().activeSession) {
-              const activeSession = docSnap.data().activeSession;
-              document.querySelectorAll('[data-academic-session]').forEach(el => {
-                  el.textContent = activeSession;
-              });
-          }
-      }, (err) => {
-          // Keep the fallback session; log only a sanitized status code.
-          console.warn("Using default academic session fallback", err && err.code ? err.code : "");
-      });
-  })();
-
-
-(function () {
-      var hero = document.querySelector('.hero');
-      var next = document.getElementById('nextBtn');
-      var prev = document.getElementById('prevBtn');
-      if (!hero || !next || !prev) return;
-      var startX = 0, startY = 0, tracking = false;
-
-      hero.addEventListener('touchstart', function (e) {
-        if (e.touches.length !== 1) { tracking = false; return; }
-        startX = e.touches[0].clientX;
-        startY = e.touches[0].clientY;
-        tracking = true;
-      }, { passive: true });
-
-      hero.addEventListener('touchend', function (e) {
-        if (!tracking) return;
-        tracking = false;
-        var dx = e.changedTouches[0].clientX - startX;
-        var dy = e.changedTouches[0].clientY - startY;
-        // Only count clear, mostly-horizontal swipes so normal page scrolling is never hijacked
-        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-          (dx < 0 ? next : prev).click();
+      // Public API used by the enquiry form after reCAPTCHA verification.
+      window.saveEnquiry = function (d) {
+        if (!window.db) {
+          return Promise.reject(new Error('Firestore is not available.'));
         }
-      }, { passive: true });
+
+        return window.db.collection('enquiries').add({
+          parentName: d.parentName,
+          phone: d.phone,
+          email: d.email,
+          classInterest: d.classInterest,
+          message: d.message,
+          status: 'new',
+          createdAt: window.firebase.firestore.FieldValue.serverTimestamp()
+        });
+      };
     })();
 
-(function () {
-      var navLinks = document.getElementById('navLinks');
-      var links = Array.prototype.slice.call(document.querySelectorAll('.nav-links a.nav-target'));
-      if (!links.length) return;
+/* ---- Live academic session sync ---- */
+    (function () {
+      'use strict';
 
-      function setActive(link) {
-        links.forEach(function (l) {
-          var active = (l === link);
-          l.classList.toggle('is-active', active);
-          if (active) l.setAttribute('aria-current', 'page');
-          else l.removeAttribute('aria-current');
-        });
-      }
-
-      var defaultLink = links.filter(function (l) { return l.classList.contains('is-active'); })[0] || links[0];
-      setActive(defaultLink);
-
-      links.forEach(function (link) {
-        // Selection on click/tap — hrefs and smooth scrolling are untouched
-        link.addEventListener('click', function () { setActive(link); });
-
-        // Hover override: only the opted-in links suppress the resting marker
-        link.addEventListener('mouseenter', function () {
-          if (navLinks) navLinks.classList.add('nav-hover-focus');
-        });
-        link.addEventListener('mouseleave', function (e) {
-          var next = e.relatedTarget;
-          if (next && next.closest && next.closest('a.nav-target')) return;
-          if (navLinks) navLinks.classList.remove('nav-hover-focus');
-        });
-        link.addEventListener('focus', function () {
-          try {
-            if (link.matches(':focus-visible') && navLinks) navLinks.classList.add('nav-hover-focus');
-          } catch (e) { /* older browser: hover CSS fallback still applies */ }
-        });
-        link.addEventListener('blur', function () {
-          if (navLinks) navLinks.classList.remove('nav-hover-focus');
-        });
-      });
-
-      if (navLinks) {
-        navLinks.addEventListener('mouseleave', function () { navLinks.classList.remove('nav-hover-focus'); });
-        navLinks.addEventListener('focusout', function (e) {
-          if (!navLinks.contains(e.relatedTarget)) navLinks.classList.remove('nav-hover-focus');
-        });
-      }
-
-      // Keep the marker in sync with the section in view
-      var pairs = links.map(function (link) {
-        var href = link.getAttribute('href') || '';
-        if (href.charAt(0) !== '#' || href.length < 2) return null;
-        var section = document.getElementById(href.substring(1));
-        return section ? { link: link, section: section } : null;
-      }).filter(Boolean);
-
-      if (pairs.length && typeof Node !== 'undefined') {
-        pairs.sort(function (a, b) {
-          return (a.section.compareDocumentPosition(b.section) & Node.DOCUMENT_POSITION_FOLLOWING) ? -1 : 1;
-        });
-
-        var ticking = false;
-        function syncFromScroll() {
-          ticking = false;
-          var trigger = 140; // just below the fixed navbar
-          var current = null;
-          for (var i = 0; i < pairs.length; i++) {
-            if (pairs[i].section.getBoundingClientRect().top <= trigger) current = pairs[i].link;
-          }
-          setActive(current || defaultLink);
+      function startSessionSync() {
+        if (!window.db) {
+          console.warn('Using default academic session fallback: Firestore is not available.');
+          return;
         }
-        window.addEventListener('scroll', function () {
-          if (!ticking) { ticking = true; window.requestAnimationFrame(syncFromScroll); }
-        }, { passive: true });
-        window.addEventListener('resize', syncFromScroll, { passive: true });
-        syncFromScroll();
+
+        // Non-blocking real-time reader for the active session
+        window.db.collection('settings').doc('global').onSnapshot(function (docSnap) {
+          const data = docSnap.exists ? docSnap.data() : null;
+
+          if (data) {
+            // Footer year: admin-set 4-digit year, otherwise the current year
+            const yearSetting = data.copyrightYear || 'auto';
+            const footerYear = /^\d{4}$/.test(yearSetting) ? yearSetting : String(new Date().getFullYear());
+            const yearEl = document.getElementById('copyrightYear');
+            if (yearEl) yearEl.textContent = footerYear;
+            try { localStorage.setItem('ts_copyright_year', yearSetting); } catch (e) { /* ignore */ }
+          }
+
+          if (data && data.activeSession) {
+            document.querySelectorAll('[data-academic-session]').forEach(function (el) {
+              el.textContent = data.activeSession;
+            });
+          }
+        }, function (err) {
+          console.warn('Using default academic session fallback:', err);
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', startSessionSync, { once: true });
+      } else {
+        startSessionSync();
       }
     })();

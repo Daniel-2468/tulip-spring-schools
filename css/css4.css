@@ -1,855 +1,797 @@
+/* ==========================================================
+   Tulip Spring Schools | Parent Portal
+   Stylesheet: css4.css
+   ========================================================== */
+
 :root {
-            --nav-bg: #0A1128;
-            --nav-sub-bg: #070D1E;
-            --gold-accent: #D97706;
-            --gold-light: #FBBF24;
-            --bg-page: #F8FAFC;
-            --card-border: #E2E8F0;
-            --text-dark: #0F172A;
-            --text-muted: #64748B;
-            --tss-navy: #0A1128;
-            --tss-crimson: #B91C1C;
-        }
-        *, *::before, *::after {
-            box-sizing: border-box;
-        }
-        html, body {
-            width: 100%;
-            max-width: 100%;
-            overflow-x: hidden;
-        }
-        body {
-            background-color: var(--bg-page);
-            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-            color: var(--text-dark);
-            margin: 0;
-            padding: 0;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            -webkit-print-color-adjust: exact;
-            print-color-adjust: exact;
-        }
-        img, svg, video, canvas {
-            max-width: 100%;
-            height: auto;
-        }
-        /* Header */
-        .portal-header {
-            background-color: var(--nav-bg);
-            padding: 14px 2rem;
-        }
-        .portal-brand {
-            font-family: 'Cinzel', Georgia, serif;
-            font-weight: 700;
-            font-size: 1.45rem;
-            color: #FFFFFF;
-            letter-spacing: 0.5px;
-            text-decoration: none;
-        }
-        .portal-brand span {
-            color: var(--gold-light);
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 0.8rem;
-            font-weight: 600;
-            display: block;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
-        }
-        .nav-gold-divider {
-            height: 2px;
-            background-color: var(--gold-accent);
-            width: 100%;
-        }
-        /* Navigation Links */
-        .header-links {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 0.25rem 0;
-        }
-        .header-links a {
-            color: #CBD5E1;
-            text-decoration: none;
-            font-weight: 500;
-            font-size: 0.9rem;
-            margin-right: 1.5rem;
-            transition: color 0.15s ease;
-            display: inline-flex;
-            align-items: center;
-            min-height: 44px;
-        }
-        .header-links a:hover {
-            color: #FFFFFF;
-        }
-        /* Buttons */
-        .btn-portal-gold {
-            background-color: var(--gold-accent);
-            color: #FFFFFF;
-            border: none;
-            border-radius: 10px;
-            font-weight: 700;
-            font-size: 0.85rem;
-            padding: 0.65rem 1.15rem;
-            min-height: 44px;
-            transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
-            box-shadow: 0 2px 8px rgba(217, 119, 6, 0.2);
-        }
-        .btn-portal-gold:hover {
-            background-color: #B45309;
-            color: #FFFFFF;
-            transform: translateY(-1px);
-            box-shadow: 0 6px 16px rgba(217, 119, 6, 0.28);
-        }
-        .btn-portal-gold:active {
-            transform: translateY(0);
-            box-shadow: 0 2px 6px rgba(217, 119, 6, 0.2);
-        }
-        .btn-portal-gold:focus-visible,
-        .btn-portal-signout:focus-visible,
-        .btn-copy-acc:focus-visible,
-        .btn-toggle-eye:focus-visible,
-        .btn-outline-gold:focus-visible,
-        .auth-tab-btn:focus-visible,
-        .header-links a:focus-visible,
-        .portal-brand:focus-visible {
-            outline: 3px solid rgba(251, 191, 36, 0.55);
-            outline-offset: 2px;
-        }
-        .btn-portal-signout {
-            background-color: #FFFFFF;
-            color: var(--nav-bg);
-            border: 1px solid rgba(255,255,255,0.2);
-            border-radius: 10px;
-            font-weight: 700;
-            font-size: 0.85rem;
-            padding: 0.6rem 1rem;
-            min-height: 44px;
-            transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
-        }
-        .btn-portal-signout:hover {
-            background-color: #F1F5F9;
-            color: var(--nav-bg);
-            transform: translateY(-1px);
-        }
-        .btn-portal-signout:active {
-            transform: translateY(0);
-        }
-        /* Hero / Welcome Banner */
-        .hero-banner {
-            background: linear-gradient(180deg, var(--nav-bg) 0%, var(--nav-sub-bg) 100%);
-            color: #FFFFFF;
-            padding: 2.5rem 2rem;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        .hero-badge {
-            background: rgba(217, 119, 6, 0.2);
-            border: 1px solid var(--gold-accent);
-            color: var(--gold-light);
-            font-size: 0.78rem;
-            font-weight: 700;
-            letter-spacing: 0.8px;
-            padding: 4px 12px;
-            border-radius: 20px;
-            display: inline-block;
-            margin-bottom: 0.75rem;
-        }
-        .hero-title {
-            font-family: 'Cinzel', serif;
-            font-size: 1.85rem;
-            font-weight: 700;
-            margin-bottom: 0.5rem;
-        }
-        .hero-subtitle {
-            color: #94A3B8;
-            font-size: 0.95rem;
-            max-width: 650px;
-            margin: 0;
-        }
-        /* Cards & Containers */
-        .portal-card {
-            background: #FFFFFF;
-            border: 1px solid var(--card-border);
-            border-radius: 12px;
-            padding: 1.5rem;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
-            transition: all 0.2s ease;
-        }
-        .portal-card-header {
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: var(--text-dark);
-            margin-bottom: 1rem;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        /* 3-Tier Dynamic Controls */
-        .filter-btn-group .btn-check:checked + .btn-outline-gold {
-            background-color: var(--nav-bg);
-            border-color: var(--nav-bg);
-            color: #FFFFFF;
-            font-weight: 700;
-            box-shadow: 0 2px 4px rgba(10, 17, 40, 0.2);
-        }
-        .btn-outline-gold {
-            border: 1px solid #CBD5E1;
-            color: var(--text-dark);
-            font-size: 0.85rem;
-            font-weight: 600;
-            background: #FFFFFF;
-            padding: 0.6rem 0.9rem;
-            min-height: 44px;
-            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
-        }
-        .btn-outline-gold:hover {
-            background-color: #F8FAFC;
-            border-color: #94A3B8;
-            color: var(--text-dark);
-        }
-        .btn-outline-gold:active {
-            background-color: #F1F5F9;
-        }
-        .btn-portal-gold:disabled,
-        .btn-portal-gold.disabled {
-            background-color: #D97706;
-            border-color: #D97706;
-            color: #FFFFFF;
-            opacity: 0.55;
-            transform: none;
-            box-shadow: none;
-        }
-        .form-control-portal,
-        .form-select.form-control-portal {
-            border: 1px solid #D7E0EA;
-            border-radius: 10px;
-            padding: 0.72rem 0.95rem;
-            font-size: 0.92rem;
-            min-height: 46px;
-            background-color: #FFFFFF;
-            color: var(--text-dark);
-            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-        }
-        .form-control-portal::placeholder {
-            color: #94A3B8;
-            opacity: 1;
-        }
-        .form-control-portal:hover {
-            border-color: #BFCBDA;
-            background-color: #FCFDFF;
-        }
-        .form-control-portal:focus {
-            border-color: var(--gold-accent);
-            box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.14);
-            background-color: #FFFFFF;
-        }
-        /* Password Input Group with Eye Icon */
-        .input-group .form-control-portal {
-            border-top-right-radius: 0;
-            border-bottom-right-radius: 0;
-        }
-        .btn-toggle-eye {
-            border: 1px solid #D7E0EA;
-            border-left: none;
-            background-color: #FFFFFF;
-            color: #64748B;
-            border-top-right-radius: 10px;
-            border-bottom-right-radius: 10px;
-            padding: 0 0.95rem;
-            min-width: 46px;
-            min-height: 46px;
-            transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
-        }
-        .btn-toggle-eye:hover {
-            color: var(--text-dark);
-            background-color: #F8FAFC;
-            border-color: #BFCBDA;
-        }
-        .btn-toggle-eye:active {
-            background-color: #F1F5F9;
-        }
-        /* Bill Modal Styling */
-        .bill-account-alert {
-            border-radius: 8px;
-            padding: 10px 14px;
-            font-size: 0.85rem;
-        }
-        .total-bill-box {
-            background-color: #F8FAFC;
-            border: 2px dashed #CBD5E1;
-            border-radius: 8px;
-            padding: 1rem;
-        }
-        .total-amount-display {
-            font-size: 1.65rem;
-            font-weight: 800;
-            color: var(--gold-accent);
-        }
-        /* ======================================================= */
-        /* 3-COLUMN GEOMETRIC COUNTERBALANCE LETTERHEAD STYLING   */
-        /* ======================================================= */
-        .official-letterhead {
-            border-bottom: none;
-            padding-bottom: 0.5rem;
-            margin-bottom: 1rem;
-            width: 100%;
-        }
-        /* 3-Column Symmetrical Grid: Left (80px), Center (1fr), Right (80px) */
-        .letterhead-top-grid {
-            display: grid;
-            grid-template-columns: 80px 1fr 80px;
-            align-items: start;
-            width: 100%;
-            margin-bottom: 0.4rem;
-        }
-        .letterhead-logo-col {
-            display: flex;
-            align-items: flex-start; /* Anchors the content to the top of the box */
-            justify-content: flex-start; 
-            width: 80px;
-            min-width: 80px;
-            padding-top: 2px; /* This allows you to control exactly how "high" it sits */
-        }
-        .letterhead-logo {
-            width: 86px;
-            height: 86px;
-            object-fit: contain;
-            display: block;
-        }
-        .letterhead-center-col {
-            text-align: center;
-            width: 100%;
-        }
-        .letterhead-spacer-col {
-            width: 80px;
-            min-width: 80px;
-            visibility: hidden;
-            pointer-events: none;
-            user-select: none;
-        }
-        .letterhead-school-name {
-            font-family: 'Cinzel', serif;
-            font-weight: 800;
-            font-size: 1.72rem;
-            color: var(--tss-navy);
-            letter-spacing: 0.5px;
-            line-height: 1.1;
-            margin: 0;
-        }
-        .letterhead-levels {
-            font-size: 0.82rem;
-            font-weight: 800;
-            letter-spacing: 2px;
-            color: #334155;
-            text-transform: uppercase;
-            margin: 0.25rem 0;
-        }
-        .letterhead-motto {
-            font-family: 'Cinzel', Georgia, serif;
-            font-size: 0.88rem;
-            font-weight: 700;
-            color: var(--tss-crimson);
-            margin-bottom: 0.2rem;
-        }
-        .letterhead-digital {
-            font-size: 0.76rem;
-            color: #475569;
-            font-weight: 600;
-        }
-        .letterhead-dual-bar {
-            height: 3px;
-            background-color: var(--tss-navy);
-            width: 100%;
-            margin-top: 0.5rem;
-            position: relative;
-        }
-        .letterhead-dual-bar::after {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: 3px;
-            width: 100%;
-            height: 2px;
-            background-color: var(--tss-crimson);
-        }
-        .letterhead-address-bar {
-            margin-top: 8px;
-            font-size: 0.76rem;
-            font-weight: 700;
-            color: #0F172A;
-            line-height: 1.4;
-            background: #F1F5F9;
-            padding: 6px 12px;
-            border-radius: 6px;
-            text-align: center;
-        }
-        .doc-title-banner {
-            background-color: var(--nav-bg);
-            color: #FFFFFF;
-            text-align: center;
-            padding: 8px 12px;
-            border-radius: 6px;
-            margin: 1rem 0;
-        }
-        .doc-title-text {
-            font-family: 'Cinzel', serif;
-            font-weight: 700;
-            font-size: 1.05rem;
-            letter-spacing: 0.5px;
-            margin: 0;
-        }
-        .doc-meta-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 8px;
-            background: #F8FAFC;
-            border: 1px solid var(--card-border);
-            padding: 10px 14px;
-            border-radius: 8px;
-            margin-bottom: 1rem;
-            font-size: 0.82rem;
-        }
-        .doc-meta-item strong {
-            color: #0F172A;
-        }
-        .subtotal-row {
-            background-color: #FEF3C7 !important;
-            font-weight: 700;
-            color: #92400E;
-        }
-        .starter-item-row {
-            background-color: #FFFDF9;
-        }
-        .bursary-endorsement-box {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-            margin-top: 1.5rem;
-            padding-top: 1rem;
-            border-top: 1px solid #CBD5E1;
-            font-size: 0.8rem;
-        }
-        .bursary-seal-placeholder {
-            border: 2px dashed #94A3B8;
-            border-radius: 50%;
-            width: 85px;
-            height: 85px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            font-size: 0.65rem;
-            font-weight: 800;
-            color: #64748B;
-            text-transform: uppercase;
-        }
-        /* ======================================================= */
-        /* BANK ACCOUNT CARDS STYLING                             */
-        /* ======================================================= */
-        .bank-card {
-            background: #FFFFFF;
-            border: 2px solid var(--card-border);
-            border-radius: 12px;
-            padding: 1.25rem;
-            position: relative;
-            transition: all 0.25s ease;
-        }
-        .bank-card.active-highlight {
-            border-color: var(--gold-accent);
-            background-color: #FFFDF9;
-            box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.18), 0 8px 20px -4px rgba(217, 119, 6, 0.15);
-            transform: translateY(-2px);
-        }
-        .bank-card.dimmed {
-            opacity: 0.65;
-            background-color: #F8FAFC;
-        }
-        .bank-card-tag {
-            font-size: 0.72rem;
-            font-weight: 800;
-            letter-spacing: 0.5px;
-            text-transform: uppercase;
-            padding: 3px 8px;
-            border-radius: 5px;
-            display: inline-block;
-        }
-        .tag-primary {
-            background-color: #E0F2FE;
-            color: #0369A1;
-        }
-        .tag-college {
-            background-color: #FEF3C7;
-            color: #92400E;
-        }
-        .bank-name-title {
-            font-size: 1.05rem;
-            font-weight: 800;
-            color: var(--text-dark);
-            margin: 0.4rem 0 0.2rem 0;
-        }
-        .account-num-box {
-            background: #F1F5F9;
-            border: 1px dashed #CBD5E1;
-            border-radius: 10px;
-            padding: 0.75rem 0.9rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 0.75rem;
-            margin: 0.75rem 0;
-        }
-        .account-num-display {
-            font-family: 'Courier New', Courier, monospace;
-            font-size: clamp(1.15rem, 4.5vw, 1.35rem);
-            font-weight: 700;
-            letter-spacing: 1.5px;
-            color: #0F172A;
-            overflow-wrap: anywhere;
-        }
-        .btn-copy-acc {
-            background: #FFFFFF;
-            border: 1px solid #CBD5E1;
-            color: #334155;
-            border-radius: 8px;
-            padding: 0.55rem 0.85rem;
-            min-height: 44px;
-            font-size: 0.78rem;
-            font-weight: 700;
-            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
-            white-space: nowrap;
-        }
-        .btn-copy-acc:hover {
-            background: #0F172A;
-            color: #FFFFFF;
-            border-color: #0F172A;
-            transform: translateY(-1px);
-        }
-        .btn-copy-acc:active {
-            transform: translateY(0);
-        }
-        .btn-copy-acc.copied {
-            background: #10B981 !important;
-            color: #FFFFFF !important;
-            border-color: #10B981 !important;
-        }
-        .bank-routing-badge {
-            font-size: 0.75rem;
-            font-weight: 700;
-            padding: 3px 8px;
-            border-radius: 20px;
-        }
-        /* Status Badges */
-        .status-badge {
-            border-radius: 6px;
-            padding: 4px 10px;
-            font-weight: 700;
-            font-size: 0.75rem;
-            letter-spacing: 0.4px;
-        }
-        .badge-pending { background-color: #FEF3C7; color: #92400E; }
-        .badge-approved { background-color: #D1FAE5; color: #065F46; }
-        .badge-rejected { background-color: #FEE2E2; color: #991B1B; }
-        footer {
-            margin-top: auto;
-            background: #FFFFFF;
-            border-top: 1px solid var(--card-border);
-            padding: 1.25rem 2rem;
-            font-size: 0.85rem;
-            color: var(--text-muted);
-        }
-        .footer-inner {
-            width: 100%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 0.75rem 1.5rem;
-            flex-wrap: wrap;
-        }
-        .footer-copy,
-        .footer-security {
-            line-height: 1.5;
-            overflow-wrap: anywhere;
-        }
-        .footer-security {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.4rem;
-        }
-        /* ======================================================= */
-        /* PRINT SPECIFIC STYLES (EXACT A4 CLEAN LETTERHEAD)       */
-        /* ======================================================= */
-        @media print {
-            body * {
-                visibility: hidden;
-            }
-            #billBreakdownModal,
-            #billBreakdownModal .modal-dialog,
-            #billBreakdownModal .modal-content,
-            #billModalPrintArea,
-            #billModalPrintArea * {
-                visibility: visible;
-            }
-            #billBreakdownModal {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100% !important;
-                margin: 0 !important;
-                padding: 0 !important;
-                background: #FFFFFF !important;
-            }
-            .modal-dialog {
-                max-width: 100% !important;
-                margin: 0 !important;
-            }
-            .modal-content {
-                border: none !important;
-                box-shadow: none !important;
-            }
-            .modal-header,
-            .modal-footer,
-            .btn-close {
-                display: none !important;
-            }
-            #billModalPrintArea {
-                padding: 0 !important;
-            }
-            .letterhead-top-grid {
-                display: grid !important;
-                grid-template-columns: 80px 1fr 80px !important;
-            }
-            @page {
-                size: A4 portrait;
-                margin: 10mm 12mm;
-            }
-        }
-        /* ---- Outstanding balance notice (ledger) ---- */
-        .bal-card { border: 2px solid #F59E0B; border-radius: 12px; background: #FFFBEB; padding: 16px; margin-bottom: 12px; animation: balGlow 2.6s ease-in-out infinite; }
-        .bal-card.settled { border-color: #A7F3D0; background: #ECFDF5; animation: none; padding: 10px 16px; }
-        .bal-pill { display: inline-flex; align-items: center; gap: 6px; background: #F59E0B; color: #fff; font-weight: 800; font-size: .78rem; letter-spacing: .8px; padding: 4px 12px; border-radius: 20px; }
-        .bal-dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: balDot 1.6s ease-in-out infinite; }
-        .bal-amount { font-size: clamp(1.7rem, 6vw, 2.3rem); font-weight: 800; color: #B45309; line-height: 1.1; }
-        @keyframes balGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(245,158,11,.30); } 50% { box-shadow: 0 0 16px 4px rgba(245,158,11,.45); } }
-        @keyframes balDot { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
-        @media (prefers-reduced-motion: reduce) { .bal-card, .bal-dot { animation: none; } }
-        /* ---- Optional charges + additional fee cards ---- */
-        .oc-cat { border: 1px solid #E5E7EB; border-radius: 10px; padding: 12px 14px; background: #fff; }
-        .oc-item:last-child { border-bottom: 0 !important; }
-        .chg-card { border: 1px solid #BFDBFE; border-left: 5px solid #2563EB; border-radius: 10px; background: #F8FAFF; padding: 14px 16px; margin-bottom: 12px; }
-        .chg-card .chg-amt { font-size: 1.5rem; font-weight: 800; color: #1E3A8A; }
-        .chg-pill { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: .72rem; font-weight: 800; letter-spacing: .5px; background: #DBEAFE; color: #1E40AF; }
-        .chg-pill.done { background: #D1FAE5; color: #065F46; }
-        .chg-pill.wait { background: #FEF3C7; color: #92400E; }
+    --nav-bg: #0A1128;
+    --nav-sub-bg: #070D1E;
+    --gold-accent: #D97706;
+    --gold-light: #FBBF24;
+    --bg-page: #F8FAFC;
+    --card-border: #E2E8F0;
+    --text-dark: #0F172A;
+    --text-muted: #64748B;
+    --tss-navy: #0A1128;
+    --tss-crimson: #B91C1C;
+}
+body {
+    background-color: var(--bg-page);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    color: var(--text-dark);
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+/* Header */
+.portal-header {
+    background-color: var(--nav-bg);
+    padding: 14px 2rem;
+}
+.portal-brand {
+    font-family: 'Cinzel', Georgia, serif;
+    font-weight: 700;
+    font-size: 1.45rem;
+    color: #FFFFFF;
+    letter-spacing: 0.5px;
+    text-decoration: none;
+}
+.portal-brand span {
+    color: var(--gold-light);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: block;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+.nav-gold-divider {
+    height: 2px;
+    background-color: var(--gold-accent);
+    width: 100%;
+}
+/* Navigation Links */
+.header-links a {
+    color: #CBD5E1;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.9rem;
+    margin-right: 1.5rem;
+    transition: color 0.15s ease;
+}
+.header-links a:hover {
+    color: #FFFFFF;
+}
+/* Buttons */
+.btn-portal-gold {
+    background-color: var(--gold-accent);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 7px 18px;
+    transition: all 0.2s ease;
+}
+.btn-portal-gold:hover {
+    background-color: #B45309;
+    color: #FFFFFF;
+}
+.btn-portal-signout {
+    background-color: #FFFFFF;
+    color: var(--nav-bg);
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 6px 16px;
+    transition: all 0.2s ease;
+}
+.btn-portal-signout:hover {
+    background-color: #F1F5F9;
+}
+/* Hero / Welcome Banner */
+.hero-banner {
+    background: linear-gradient(180deg, var(--nav-bg) 0%, var(--nav-sub-bg) 100%);
+    color: #FFFFFF;
+    padding: 2.5rem 2rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.hero-badge {
+    background: rgba(217, 119, 6, 0.2);
+    border: 1px solid var(--gold-accent);
+    color: var(--gold-light);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    display: inline-block;
+    margin-bottom: 0.75rem;
+}
+.hero-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.85rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+.hero-subtitle {
+    color: #94A3B8;
+    font-size: 0.95rem;
+    max-width: 650px;
+    margin: 0;
+}
+/* Cards & Containers */
+.portal-card {
+    background: #FFFFFF;
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    transition: all 0.2s ease;
+}
+.portal-card-header {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+/* 3-Tier Dynamic Controls */
+.filter-btn-group .btn-check:checked + .btn-outline-gold {
+    background-color: var(--nav-bg);
+    border-color: var(--nav-bg);
+    color: #FFFFFF;
+    font-weight: 700;
+    box-shadow: 0 2px 4px rgba(10, 17, 40, 0.2);
+}
+.btn-outline-gold {
+    border: 1px solid #CBD5E1;
+    color: var(--text-dark);
+    font-size: 0.85rem;
+    font-weight: 600;
+    background: #FFFFFF;
+    padding: 6px 14px;
+    transition: all 0.15s ease;
+}
+.btn-outline-gold:hover {
+    background-color: #F8FAFC;
+    border-color: #94A3B8;
+    color: var(--text-dark);
+}
+.form-control-portal {
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 0.65rem 0.9rem;
+    font-size: 0.9rem;
+}
+.form-control-portal:focus {
+    border-color: var(--gold-accent);
+    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.15);
+}
+/* Password Input Group with Eye Icon */
+.input-group .form-control-portal {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+.btn-toggle-eye {
+    border: 1px solid var(--card-border);
+    border-left: none;
+    background-color: #FFFFFF;
+    color: #64748B;
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
+    padding: 0 0.85rem;
+    transition: color 0.15s ease;
+}
+.btn-toggle-eye:hover {
+    color: var(--text-dark);
+    background-color: #F8FAFC;
+}
+/* Bill Modal Styling */
+.bill-account-alert {
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 0.85rem;
+}
+.total-bill-box {
+    background-color: #F8FAFC;
+    border: 2px dashed #CBD5E1;
+    border-radius: 8px;
+    padding: 1rem;
+}
+.total-amount-display {
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: var(--gold-accent);
+}
+/* ======================================================= */
+/* 3-COLUMN GEOMETRIC COUNTERBALANCE LETTERHEAD STYLING   */
+/* ======================================================= */
+.official-letterhead {
+    border-bottom: none;
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+    width: 100%;
+}
+/* 3-Column Symmetrical Grid: Left (80px), Center (1fr), Right (80px) */
+.letterhead-top-grid {
+    display: grid;
+    grid-template-columns: 80px 1fr 80px;
+    align-items: start;
+    width: 100%;
+    margin-bottom: 0.4rem;
+}
+.letterhead-logo-col {
+    display: flex;
+    align-items: flex-start; /* Anchors the content to the top of the box */
+    justify-content: flex-start; 
+    width: 80px;
+    min-width: 80px;
+    padding-top: 2px; /* This allows you to control exactly how "high" it sits */
+}
+.letterhead-logo {
+    width: 86px;
+    height: 86px;
+    max-width: none;
+    object-fit: contain;
+    display: block;
+}
+.letterhead-center-col {
+    text-align: center;
+    width: 100%;
+}
+.letterhead-spacer-col {
+    width: 80px;
+    min-width: 80px;
+    visibility: hidden;
+    pointer-events: none;
+    user-select: none;
+}
+.letterhead-school-name {
+    font-family: 'Cinzel', serif;
+    font-weight: 800;
+    font-size: 1.72rem;
+    color: var(--tss-navy);
+    letter-spacing: 0.5px;
+    line-height: 1.1;
+    margin: 0;
+}
+.letterhead-levels {
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #334155;
+    text-transform: uppercase;
+    margin: 0.25rem 0;
+}
+.letterhead-motto {
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--tss-crimson);
+    margin-bottom: 0.2rem;
+}
+.letterhead-digital {
+    font-size: 0.76rem;
+    color: #475569;
+    font-weight: 600;
+}
+.letterhead-dual-bar {
+    height: 3px;
+    background-color: var(--tss-navy);
+    width: 100%;
+    margin-top: 0.5rem;
+    position: relative;
+}
+.letterhead-dual-bar::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 3px;
+    width: 100%;
+    height: 2px;
+    background-color: var(--tss-crimson);
+}
+.letterhead-address-bar {
+    margin-top: 8px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #0F172A;
+    line-height: 1.4;
+    background: #F1F5F9;
+    padding: 6px 12px;
+    border-radius: 6px;
+    text-align: center;
+}
+.doc-title-banner {
+    background-color: var(--nav-bg);
+    color: #FFFFFF;
+    text-align: center;
+    padding: 8px 12px;
+    border-radius: 6px;
+    margin: 1rem 0;
+}
+.doc-title-text {
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: 0.5px;
+    margin: 0;
+}
+.doc-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 8px;
+    background: #F8FAFC;
+    border: 1px solid var(--card-border);
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    font-size: 0.82rem;
+}
+.doc-meta-item strong {
+    color: #0F172A;
+}
+.subtotal-row {
+    background-color: #FEF3C7 !important;
+    font-weight: 700;
+    color: #92400E;
+}
+.starter-item-row {
+    background-color: #FFFDF9;
+}
+.bursary-endorsement-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid #CBD5E1;
+    font-size: 0.8rem;
+}
+.bursary-seal-placeholder {
+    border: 2px dashed #94A3B8;
+    border-radius: 50%;
+    width: 85px;
+    height: 85px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 0.65rem;
+    font-weight: 800;
+    color: #64748B;
+    text-transform: uppercase;
+}
+/* ======================================================= */
+/* BANK ACCOUNT CARDS STYLING                             */
+/* ======================================================= */
+.bank-card {
+    background: #FFFFFF;
+    border: 2px solid var(--card-border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    position: relative;
+    transition: all 0.25s ease;
+}
+.bank-card.active-highlight {
+    border-color: var(--gold-accent);
+    background-color: #FFFDF9;
+    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.18), 0 8px 20px -4px rgba(217, 119, 6, 0.15);
+    transform: translateY(-2px);
+}
+.bank-card.dimmed {
+    opacity: 0.65;
+    background-color: #F8FAFC;
+}
+.bank-card-tag {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 5px;
+    display: inline-block;
+}
+.tag-primary {
+    background-color: #E0F2FE;
+    color: #0369A1;
+}
+.tag-college {
+    background-color: #FEF3C7;
+    color: #92400E;
+}
+.bank-name-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--text-dark);
+    margin: 0.4rem 0 0.2rem 0;
+}
+.account-num-box {
+    background: #F1F5F9;
+    border: 1px dashed #CBD5E1;
+    border-radius: 8px;
+    padding: 0.65rem 0.9rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0.75rem 0;
+}
+.account-num-display {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #0F172A;
+}
+.btn-copy-acc {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    color: #334155;
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    transition: all 0.15s ease;
+}
+.btn-copy-acc:hover {
+    background: #0F172A;
+    color: #FFFFFF;
+    border-color: #0F172A;
+}
+.btn-copy-acc.copied {
+    background: #10B981 !important;
+    color: #FFFFFF !important;
+    border-color: #10B981 !important;
+}
+.bank-routing-badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 20px;
+}
+/* Status Badges — shared pill geometry for every status indicator.
+   Flex centering + reset line-height keep labels optically centered;
+   nowrap stops multi-word states (e.g. AWAITING PAYMENT) from splitting. */
+.status-badge,
+.chg-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1;
+    white-space: nowrap;
+    vertical-align: middle;
+    flex: 0 0 auto;
+    border-radius: 9999px;
+    padding: 0.35rem 0.85rem;
+}
+.status-badge {
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.4px;
+}
+.badge-pending { background-color: #FEF3C7; color: #92400E; }
+.badge-approved { background-color: #D1FAE5; color: #065F46; }
+.badge-rejected { background-color: #FEE2E2; color: #991B1B; }
+footer {
+    margin-top: auto;
+    background: #FFFFFF;
+    border-top: 1px solid var(--card-border);
+    padding: 1.25rem 2rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+/* ======================================================= */
+/* PRINT SPECIFIC STYLES (EXACT A4 CLEAN LETTERHEAD)       */
+/* ======================================================= */
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    #billBreakdownModal,
+    #billBreakdownModal .modal-dialog,
+    #billBreakdownModal .modal-content,
+    #billModalPrintArea,
+    #billModalPrintArea * {
+        visibility: visible;
+    }
+    #billBreakdownModal {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+    }
+    .modal-dialog {
+        max-width: 100% !important;
+        margin: 0 !important;
+    }
+    .modal-content {
+        border: none !important;
+        box-shadow: none !important;
+    }
+    .modal-header,
+    .modal-footer,
+    .btn-close {
+        display: none !important;
+    }
+    #billModalPrintArea {
+        padding: 0 !important;
+    }
+    .letterhead-top-grid {
+        display: grid !important;
+        grid-template-columns: 80px 1fr 80px !important;
+    }
+    @page {
+        size: A4 portrait;
+        margin: 10mm 12mm;
+    }
+}
+/* ---- Outstanding balance notice (ledger) ---- */
+.bal-card { border: 2px solid #F59E0B; border-radius: 12px; background: #FFFBEB; padding: 16px; margin-bottom: 12px; animation: balGlow 2.6s ease-in-out infinite; }
+.bal-card.settled { border-color: #A7F3D0; background: #ECFDF5; animation: none; padding: 10px 16px; }
+.bal-pill { display: inline-flex; align-items: center; gap: 6px; background: #F59E0B; color: #fff; font-weight: 800; font-size: .78rem; letter-spacing: .8px; padding: 4px 12px; border-radius: 20px; }
+.bal-dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; animation: balDot 1.6s ease-in-out infinite; }
+.bal-amount { font-size: clamp(1.7rem, 6vw, 2.3rem); font-weight: 800; color: #B45309; line-height: 1.1; }
+@keyframes balGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(245,158,11,.30); } 50% { box-shadow: 0 0 16px 4px rgba(245,158,11,.45); } }
+@keyframes balDot { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .bal-card, .bal-dot { animation: none; } }
+/* ---- Optional charges + additional fee cards ---- */
+.oc-cat { border: 1px solid #E5E7EB; border-radius: 10px; padding: 12px 14px; background: #fff; }
+.oc-item:last-child { border-bottom: 0 !important; }
+.chg-card { border: 1px solid #BFDBFE; border-left: 5px solid #2563EB; border-radius: 10px; background: #F8FAFF; padding: 14px 16px; margin-bottom: 12px; }
+.chg-card .chg-amt { font-size: 1.5rem; font-weight: 800; color: #1E3A8A; }
+/* Inherits the centered, non-wrapping pill geometry from .status-badge. */
+.chg-pill { font-size: .72rem; font-weight: 800; letter-spacing: .5px; background: #DBEAFE; color: #1E40AF; }
+.chg-pill.done { background: #D1FAE5; color: #065F46; }
+.chg-pill.wait { background: #FEF3C7; color: #92400E; }
 
-        /* Auth modal tabs */
-        .auth-tab-btn {
-            background: transparent;
-            border: none;
-            border-bottom: 2px solid transparent;
-            color: #64748B;
-            font-weight: 700;
-            font-size: 0.9rem;
-            padding: 0.8rem 0.75rem;
-            min-height: 44px;
-            transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
-        }
-        .auth-tab-btn:hover {
-            color: var(--text-dark);
-            background-color: #F8FAFC;
-        }
-        .auth-tab-btn.active {
-            color: var(--gold-accent);
-            border-bottom-color: var(--gold-accent);
-        }
+/* ======================================================= */
+/* RESPONSIVE HARDENING + MODERN CONTROL POLISH             */
+/* ======================================================= */
+html { overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+body { overflow-x: hidden; }
+.row > * { min-width: 0; }
+img, table { max-width: 100%; }
+.portal-header > div { min-width: 0; }
+.portal-scroll-area, .table-responsive {
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+}
+.portal-scroll-area { overflow-x: auto; overflow-y: hidden; }
+.portal-scroll-area > *, .table-responsive > table { max-width: none; }
+#catalogArea, #myItemEnquiries, #chargesArea, #balanceNoticeArea, #contactList,
+#billModalPrintArea, .bill-account-alert { overflow-wrap: anywhere; }
+footer.portal-footer > div { overflow-wrap: anywhere; }
 
-        /* Control grouping & table polish */
-        .control-action-row {
-            gap: 0.75rem;
-        }
-        .filter-btn-group .btn {
-            flex: 1 1 0;
-        }
-        .table-responsive {
-            border: 1px solid var(--card-border);
-            border-radius: 10px;
-            background: #FFFFFF;
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-        }
-        .table-responsive > table {
-            min-width: 680px;
-            margin-bottom: 0;
-        }
-        #billModalPrintArea .table-responsive > table {
-            min-width: 560px;
-        }
+/* --- Consistent branded interaction states --- */
+:where(button, a, label.btn, select, input:not([type="checkbox"]):not([type="radio"]), textarea):focus-visible {
+    outline: 3px solid rgba(217, 119, 6, 0.55);
+    outline-offset: 2px;
+}
+.btn-check:focus-visible + .btn-outline-gold {
+    outline: 2px solid var(--gold-accent);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.2);
+}
+.btn-portal-gold, .btn-portal-signout, .btn-outline-gold,
+.btn-copy-acc, .btn-toggle-eye, .auth-tab-btn, .pagination .page-link {
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease,
+                box-shadow 0.2s ease, transform 0.15s ease;
+}
+.btn-portal-gold:hover:not(:disabled) {
+    background-color: #B45309;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px -6px rgba(180, 83, 9, 0.55);
+}
+.btn-portal-gold:active:not(:disabled),
+.btn-portal-signout:active,
+.btn-outline-gold:active,
+.btn-copy-acc:active { transform: translateY(0) scale(0.98); box-shadow: none; }
+.btn-portal-gold:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; transform: none; }
+.btn-portal-signout:hover { background-color: #F1F5F9; transform: translateY(-1px); box-shadow: 0 6px 14px -6px rgba(10, 17, 40, 0.35); }
+.btn-outline-gold { border-radius: 9px; }
+.btn-copy-acc { border-radius: 8px; }
+.btn-toggle-eye { border-radius: 0 8px 8px 0; }
+/* Authentication tab toggle (shared control language) */
+.auth-tab-btn {
+    background: transparent;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    border-radius: 8px 8px 0 0;
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 0.9rem;
+    padding: 0.75rem 1rem;
+}
+.auth-tab-btn:hover { color: var(--nav-bg); background-color: rgba(217, 119, 6, 0.08); }
+.auth-tab-btn.active { color: var(--nav-bg); border-bottom-color: var(--gold-accent); background-color: #FFFDF9; }
+/* Modern inputs, selects and placeholders */
+.form-control-portal { border-radius: 10px; border-color: #CBD5E1; background-color: #FFFFFF; color: var(--text-dark); }
+.form-control-portal::placeholder, input::placeholder, textarea::placeholder { color: #64748B; opacity: 1; }
+.form-control-portal:focus { border-color: var(--gold-accent); box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.14); outline: 0; }
+select.form-control-portal { cursor: pointer; }
+input[type="file"].form-control { border-radius: 10px; padding: 0.5rem 0.75rem; }
+input[type="search"] { border: 1px solid var(--card-border); border-radius: 10px; padding: 0.6rem 0.9rem; width: 100%; }
+input[type="search"]:focus { border-color: var(--gold-accent); box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.14); outline: 0; }
+/* Pagination (same visual language for any paged dashboard list) */
+.pagination .page-link { border-radius: 8px; margin-inline: 2px; color: var(--nav-bg); font-weight: 600; }
+.pagination .page-link:hover { background-color: #FEF3C7; border-color: var(--gold-accent); color: #92400E; }
+.page-item.active .page-link { background-color: var(--gold-accent); border-color: var(--gold-accent); color: #FFFFFF; }
+.page-item.disabled .page-link { opacity: 0.5; }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+    }
+}
 
-        /* Mobile responsiveness */
-        @media (max-width: 767.98px) {
-            .portal-header {
-                padding: 0.9rem 1rem;
-                gap: 0.75rem;
-                align-items: stretch !important;
-                flex-direction: column;
-            }
-            .portal-brand {
-                font-size: 1.2rem;
-                line-height: 1.2;
-            }
-            .portal-brand span {
-                font-size: 0.68rem;
-                letter-spacing: 1px;
-                margin-top: 0.2rem;
-            }
-            .header-links.d-none.d-md-block {
-                display: flex !important;
-                width: 100%;
-                justify-content: center;
-                gap: 0.75rem 1rem;
-                margin: 0.25rem 0 0;
-            }
-            .header-links.d-none.d-md-block a {
-                margin-right: 0;
-                justify-content: center;
-            }
-            #authNavContainer {
-                width: 100%;
-                justify-content: stretch;
-            }
-            #authNavContainer .btn-portal-gold,
-            #authNavContainer .btn-portal-signout,
-            #btnHeaderSignIn,
-            #btnParentSignOut {
-                width: 100%;
-            }
-            .hero-banner {
-                padding: 1.75rem 1rem;
-            }
-            .hero-badge {
-                font-size: 0.72rem;
-                line-height: 1.4;
-                padding: 0.4rem 0.75rem;
-            }
-            .hero-title {
-                font-size: clamp(1.5rem, 7vw, 2rem);
-                line-height: 1.2;
-            }
-            .hero-subtitle {
-                font-size: 0.9rem;
-            }
-            main.container-fluid {
-                padding-left: 1rem !important;
-                padding-right: 1rem !important;
-                padding-top: 1rem !important;
-                padding-bottom: 1.5rem !important;
-            }
-            .portal-card {
-                padding: 1rem;
-                border-radius: 14px;
-            }
-            .portal-card-header {
-                font-size: 1rem;
-                line-height: 1.35;
-                align-items: flex-start;
-            }
-            .filter-btn-group {
-                display: flex;
-                width: 100%;
-            }
-            .filter-btn-group .btn {
-                font-size: 0.8rem;
-                padding-left: 0.5rem;
-                padding-right: 0.5rem;
-            }
-            .control-action-row {
-                align-items: stretch !important;
-            }
-            .control-action-row .btn,
-            .control-action-row #btnTriggerBreakdownModal,
-            #btnSubmitPayment,
-            #btnItemEnquiry,
-            #btnPrintBill,
-            #btnProceedToPaymentFromModal,
-            #btnSubmitSignIn,
-            #btnSubmitForgot,
-            #btnSubmitRegister {
-                width: 100%;
-            }
-            .account-num-box {
-                flex-direction: column;
-                align-items: stretch;
-            }
-            .btn-copy-acc {
-                width: 100%;
-            }
-            .modal-footer {
-                flex-direction: column;
-                align-items: stretch !important;
-                gap: 0.75rem;
-            }
-            .modal-footer > .d-flex {
-                width: 100%;
-                flex-direction: column;
-            }
-            .modal-footer .btn {
-                width: 100%;
-                min-height: 44px;
-            }
-            .total-bill-box {
-                align-items: stretch !important;
-            }
-            .total-bill-box .text-end {
-                text-align: left !important;
-            }
-            .total-amount-display {
-                font-size: clamp(1.4rem, 7vw, 1.9rem);
-            }
-            footer {
-                padding: 1rem;
-            }
-            .footer-inner {
-                flex-direction: column;
-                justify-content: center;
-                align-items: center;
-                text-align: center;
-                gap: 0.5rem;
-            }
-            .footer-copy,
-            .footer-security {
-                width: 100%;
-                text-align: center;
-            }
-            .footer-security {
-                justify-content: center;
-            }
-            .doc-meta-grid {
-                grid-template-columns: 1fr;
-            }
-            .letterhead-top-grid {
-                grid-template-columns: 64px 1fr;
-                gap: 0.5rem;
-                align-items: center;
-            }
-            .letterhead-spacer-col {
-                display: none;
-            }
-            .letterhead-logo-col,
-            .letterhead-logo {
-                width: 64px;
-                min-width: 64px;
-                height: 64px;
-            }
-            .letterhead-school-name {
-                font-size: clamp(1.1rem, 5vw, 1.45rem);
-            }
-            .letterhead-levels {
-                font-size: 0.68rem;
-                letter-spacing: 1px;
-            }
-            .letterhead-address-bar {
-                font-size: 0.72rem;
-            }
-        }
+/* ---------- Mobile / tablet portrait (< 768px) ---------- */
+@media screen and (max-width: 767.98px) {
+    .portal-header { padding: 12px 1rem; flex-wrap: wrap; gap: 8px 12px; }
+    .portal-header > div { min-width: 0; }
+    /* Main + Discover stays visible on phones: override the Bootstrap
+       d-none/d-md-block helpers without removing the existing classes. */
+    .portal-header > div:last-child {
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 8px 14px;
+    }
+    .header-links.d-none.d-md-block {
+        display: flex !important;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 2px 14px;
+        width: 100%;
+    }
+    .header-links a {
+        margin-right: 0;
+        font-size: 0.85rem;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+    }
+    #authNavContainer { flex-wrap: wrap; gap: 8px; }
+    .portal-brand { font-size: 1.2rem; }
+    .portal-brand span { font-size: 0.68rem; letter-spacing: 1px; }
+    .hero-banner { padding: 1.6rem 1rem; }
+    .hero-title { font-size: clamp(1.3rem, 5.5vw, 1.65rem); line-height: 1.2; }
+    .hero-subtitle { font-size: 0.88rem; }
+    main.container-fluid { padding: 1.25rem 1rem !important; }
+    .portal-card { padding: 1rem; border-radius: 10px; }
+    .portal-card-header { font-size: 1rem; flex-wrap: wrap; row-gap: 0.5rem; }
+    .card-head-row { flex-wrap: wrap; row-gap: 0.5rem; }
+    #dashParentName, #dashParentEmail, #termStatusNotice { overflow-wrap: anywhere; }
+    .modal-header { gap: 0.5rem; }
+    .modal-title { font-size: 0.95rem; }
+    .controls-panel { padding: 0.85rem !important; }
+    .control-actions { flex-direction: column; align-items: stretch !important; }
+    .control-actions .btn { width: 100%; }
+    .filter-btn-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+    #statusButtonGroup { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .filter-btn-group .btn { margin-left: 0 !important; min-height: 44px; padding: 0.55rem 0.4rem; font-size: 0.8rem; border-radius: 8px !important; }
+    .bank-card { padding: 1rem; }
+    .account-num-box { flex-wrap: wrap; gap: 0.5rem; padding: 0.6rem 0.75rem; }
+    .account-num-display { font-size: 1.1rem; letter-spacing: 1px; }
+    #formPaymentProof .col-6 { flex: 0 0 100% !important; width: 100% !important; max-width: 100% !important; }
+    #guestPromptCard .btn { width: 100%; max-width: 340px; }
+    #billModalPrintArea { padding: 1rem !important; }
+    /* Invoice letterhead collapses to one centered column on mobile */
+    .letterhead-top-grid { grid-template-columns: 1fr; justify-items: center; gap: 0.5rem; }
+    .letterhead-logo-col { width: auto; min-width: 0; justify-content: center; }
+    .letterhead-spacer-col { display: none; }
+    .letterhead-logo { width: 64px; height: 64px; }
+    .letterhead-center-col { width: 100%; overflow-wrap: anywhere; }
+    .letterhead-school-name { font-size: 1.12rem; letter-spacing: 0; }
+    .letterhead-levels { font-size: 0.66rem; letter-spacing: 1px; overflow-wrap: anywhere; }
+    .letterhead-motto { font-size: 0.74rem; overflow-wrap: anywhere; }
+    .letterhead-digital { font-size: 0.64rem; overflow-wrap: anywhere; }
+    .letterhead-address-bar { font-size: 0.68rem; padding: 6px 8px; }
+    .doc-title-text { font-size: 0.88rem; }
+    .doc-meta-grid { grid-template-columns: 1fr; font-size: 0.78rem; }
+    .total-bill-box { padding: 0.85rem; }
+    .total-bill-box .text-end { width: 100%; text-align: left !important; }
+    .total-amount-display { font-size: 1.4rem; }
+    .bursary-endorsement-box { flex-direction: column; align-items: flex-start; gap: 1rem; }
+    .oc-item { flex-wrap: wrap; }
+    /* Status pills stay single-line, centered and legible on phones */
+    .status-badge, .chg-pill {
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        line-height: 1;
+        padding: 0.3rem 0.7rem;
+        white-space: nowrap;
+    }
+    /* Enquiry rows: descriptive text wraps, the pill never splits or shrinks */
+    #myItemEnquiries .d-flex > span:first-child { min-width: 0; }
+    #myItemEnquiries .chg-pill,
+    .chg-card .chg-pill { flex-shrink: 0; }
+    /* Wide dynamic blocks scroll inside their own box, never the page */
+    #catalogArea, #myItemEnquiries, #chargesArea, #balanceNoticeArea,
+    .bill-account-alert, .oc-cat, .chg-card {
+        max-width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+    }
+    .portal-scroll-area table, .table-responsive table { min-width: 620px; }
+    .table-responsive table#modalBillTable { min-width: 560px; }
+    .alert.position-fixed { max-width: calc(100vw - 32px) !important; left: 16px; right: 16px; }
+    .modal-dialog { margin: 0.5rem; max-width: calc(100% - 1rem); }
+    #billBreakdownModal .modal-footer { flex-direction: column; align-items: stretch; gap: 0.75rem; }
+    #billBreakdownModal .modal-footer > .d-flex { flex-direction: column; width: 100%; gap: 0.75rem; }
+    #billBreakdownModal .modal-footer .btn { width: 100%; }
+    /* Footer metadata: strictly centered on mobile, split layout retained on desktop */
+    footer.portal-footer {
+        flex-direction: column !important;
+        justify-content: center !important;
+        align-items: center !important;
+        text-align: center !important;
+        gap: 0.5rem;
+        padding: 1.25rem 1rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    }
+    footer.portal-footer > * {
+        display: flex;
+        width: 100%;
+        text-align: center !important;
+        justify-content: center !important;
+        align-items: center !important;
+    }
+    footer.portal-footer * { text-align: center !important; }
+    /* Minimum 44x44px touch targets and 16px inputs (no iOS auto-zoom) */
+    .btn, .auth-tab-btn, .page-link, .form-control, .form-select, textarea.form-control, input[type="file"] { min-height: 44px; }
+    .btn { min-width: 44px; }
+    .btn-sm { padding: 0.5rem 0.9rem; font-size: 0.84rem; }
+    .btn-close { min-width: 44px; min-height: 44px; padding: 12px; box-sizing: border-box; }
+    label.btn { display: inline-flex; align-items: center; justify-content: center; }
+    .form-control, .form-select, textarea.form-control, input[type="file"], input[type="search"] { font-size: 16px !important; }
+    .form-check { min-height: 44px; display: flex; align-items: center; }
+    .form-check-input { width: 20px; height: 20px; margin-top: 0; }
+    .form-check-label { padding: 8px 0; }
+    .oc-item label { min-height: 44px; display: flex; align-items: center; }
+    #linkForgotPassword { min-height: 44px; display: inline-flex; align-items: center; }
+}
 
-        html.auth-checking #parentDashboardArea, html.auth-checking #guestPromptCard, html.auth-checking #authNavContainer { visibility: hidden !important; }
+/* ---------- Compact phones (<= 575px) ---------- */
+@media screen and (max-width: 575.98px) {
+    .portal-header { padding: 10px 0.75rem; }
+    .portal-brand { font-size: 1.1rem; }
+    .portal-brand span { font-size: 0.64rem; letter-spacing: 0.75px; }
+    .header-links a { font-size: 0.8rem; }
+    .hero-banner { padding: 1.35rem 0.75rem; }
+    main.container-fluid { padding: 1rem 0.75rem !important; }
+    .portal-card { padding: 0.85rem; }
+    .controls-panel { padding: 0.7rem !important; }
+    .modal-body { padding: 0.85rem !important; }
+    .account-num-display { font-size: 1rem; letter-spacing: 0.5px; }
+    .btn-portal-gold, .btn-portal-signout { font-size: 0.8rem; padding: 8px 14px; }
+    footer.portal-footer {
+        padding: 1rem 0.75rem calc(1rem + env(safe-area-inset-bottom, 0px));
+        font-size: 0.8rem;
+    }
+}
+
+/* ---------- Very narrow phones (<= 374px) ---------- */
+@media screen and (max-width: 374.98px) {
+    .header-links a { font-size: 0.76rem; gap: 0.25rem; }
+    .hero-title { font-size: 1.25rem; }
+    .filter-btn-group .btn { font-size: 0.72rem; padding: 0.45rem 0.25rem; }
+    .bank-card { padding: 0.8rem; }
+    .account-num-display { font-size: 0.95rem; letter-spacing: 0; }
+    .letterhead-school-name { font-size: 1rem; }
+    .status-badge, .chg-pill { font-size: 0.7rem; padding: 0.28rem 0.55rem; letter-spacing: 0.02em; }
+}

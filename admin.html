@@ -1,33 +1,77 @@
 <!DOCTYPE html>
-<html lang="en" class="auth-checking">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0A1128">
     <title>Tulip Spring Schools | Admin Dashboard</title>
-    <link rel="icon" href="images/logo-icon.png" type="image/png"/>
+    <link rel="icon" href="logo-icon.png" type="image/png"/>
     <!-- Fonts & Icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <!-- Tailwind CSS utilities (preflight off so Bootstrap components keep their behaviour) -->
-    <script src="https://cdn.tailwindcss.com"></script>
 
-    <link rel="stylesheet" href="css/css5.css">
+    <link href="css/css5.css" rel="stylesheet">
+
+        <!-- ============================================== -->
+    <!-- SEO & SOCIAL SHARING (WhatsApp / Facebook / X) -->
+    <!-- ============================================== -->
+    <title>Tulip Spring Schools | Nurturing Excellence &amp; Future Leaders</title>
+    <meta name="description" content="Tulip Spring Schools in Ajah, Lagos. Quality education from Creche, Nursery and Primary to College, with strong moral values, modern facilities and caring teachers. Admissions open.">
+    <meta name="keywords" content="Tulip Spring Schools, schools in Ajah Lagos, Creche, Nursery, Primary school, College, school admissions Nigeria">
+    <meta name="author" content="Tulip Spring Schools">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="https://www.tulipspringschools.com/">
+    <link rel="apple-touch-icon" href="./images/logo-icon.png">
+
+    <!-- Open Graph (WhatsApp, Facebook, Telegram, LinkedIn) -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Tulip Spring Schools">
+    <meta property="og:locale" content="en_NG">
+    <meta property="og:url" content="https://www.tulipspringschools.com/">
+    <meta property="og:title" content="Tulip Spring Schools | Admissions Open">
+    <meta property="og:description" content="Quality education from Creche to College in Ajah, Lagos. Strong moral values, modern facilities and caring teachers. Enrol your child today.">
+    <meta property="og:image" content="https://www.tulipspringschools.com/images/logo-full.png">
+    <meta property="og:image:secure_url" content="https://www.tulipspringschools.com/images/logo-full.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:alt" content="Tulip Spring Schools logo">
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Tulip Spring Schools | Admissions Open">
+    <meta name="twitter:description" content="Quality education from Creche to College in Ajah, Lagos. Enrol your child today.">
+    <meta name="twitter:image" content="https://www.tulipspringschools.com/images/logo-full.png">
+    <meta name="twitter:image:alt" content="Tulip Spring Schools logo">
+
+    <!-- Google rich result: tells search engines this is a school -->
+    <script type="application/ld+json">
+        {
+        "@context": "https://schema.org",
+        "@type": "School",
+        "name": "Tulip Spring Schools",
+        "url": "https://www.tulipspringschools.com/",
+        "logo": "https://www.tulipspringschools.com/images/logo-full.png",
+        "image": "https://www.tulipspringschools.com/images/logo-full.png",
+        "description": "Quality education from Creche, Nursery and Primary to College, with strong moral values and modern learning facilities.",
+        "telephone": "+2347082961167",
+        "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "4 Co-operative Villa Road, Badore",
+            "addressLocality": "Ajah",
+            "addressRegion": "Lagos",
+            "addressCountry": "NG"
+        }
+        }
+    </script>
+    <!-- ============================================== -->
 </head>
 <body>
 
     <!-- Header Section (Image 1) -->
-    <header data-auth-protected class="portal-header flex w-full flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <div class="flex w-full items-center justify-between gap-3 sm:w-auto">
-            <a href="#" class="portal-brand text-xl md:text-2xl">Tulip Spring Schools</a>
-            <button type="button" id="btnNavToggle" class="btn btn-outline-light inline-flex items-center gap-2 px-3 py-2 md:hidden" aria-controls="adminNav" aria-expanded="false" aria-label="Open navigation menu">
-                <i class="bi bi-list"></i> <span>Menu</span>
-            </button>
-        </div>
-        <div id="authSection" class="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end">
+    <header class="portal-header d-flex justify-content-between align-items-center">
+        <a href="#" class="portal-brand">Tulip Spring Schools</a>
+        <div id="authSection" class="d-flex align-items-center">
             <!-- User email and sign out rendered dynamically -->
         </div>
     </header>
@@ -35,40 +79,36 @@
     <!-- Gold Accent Line (Image 1) -->
     <div class="nav-gold-divider"></div>
 
-    <!-- Navigation: off-canvas drawer below md, horizontal tab strip from md up -->
-    <div id="navBackdrop" class="pointer-events-none fixed inset-0 z-[1040] bg-black/50 opacity-0 transition-opacity duration-300 md:hidden" aria-hidden="true"></div>
-    <nav id="adminNav" data-auth-protected class="subnav-container fixed inset-y-0 left-0 z-[1050] w-[85%] max-w-xs -translate-x-full overflow-y-auto p-4 shadow-xl transition-transform duration-300 ease-in-out md:static md:z-auto md:w-auto md:max-w-none md:translate-x-0 md:overflow-visible md:p-0 md:!px-6 md:shadow-none" aria-label="Admin sections">
-        <div class="mb-4 flex w-full items-center justify-between border-b border-white/10 pb-3 md:hidden">
-            <span class="text-lg font-bold text-white">Admin Menu</span>
-            <button type="button" id="btnNavClose" class="btn btn-sm btn-outline-light" aria-label="Close navigation menu">✕</button>
-        </div>
-        <ul class="portal-tabs flex w-full flex-col gap-1 md:flex-row md:gap-2" id="dashboardTabs" role="tablist">
-            <li class="w-full md:w-auto">
-                <button class="portal-tab-btn flex w-full items-center gap-2 rounded-lg px-3 py-3 text-left text-base active md:w-auto md:rounded-none md:px-3 md:py-2 md:text-sm" id="tabBtnEnquiries" data-bs-toggle="tab" data-bs-target="#panelEnquiries" type="button">
+    <!-- Navigation Tabs (Image 1) -->
+    <nav class="subnav-container">
+        <button class="nav-menu-toggle" id="navMenuToggle" type="button" aria-controls="dashboardTabs" aria-expanded="false" aria-label="Toggle dashboard navigation"><i class="bi bi-list"></i> Menu</button>
+        <ul class="portal-tabs" id="dashboardTabs" role="tablist">
+            <li>
+                <button class="portal-tab-btn active" id="tabBtnEnquiries" data-bs-toggle="tab" data-bs-target="#panelEnquiries" type="button">
                     <span>📥</span> Admission Enquiries
                 </button>
             </li>
-            <li class="w-full md:w-auto">
-                <button class="portal-tab-btn flex w-full items-center gap-2 rounded-lg px-3 py-3 text-left text-base md:w-auto md:rounded-none md:px-3 md:py-2 md:text-sm" id="tabBtnPayments" data-bs-toggle="tab" data-bs-target="#panelPayments" type="button">
+            <li>
+                <button class="portal-tab-btn" id="tabBtnPayments" data-bs-toggle="tab" data-bs-target="#panelPayments" type="button">
                     <span>💳</span> Payment Approvals
                 </button>
             </li>
-            <li class="w-full md:w-auto">
-                <button class="portal-tab-btn flex w-full items-center gap-2 rounded-lg px-3 py-3 text-left text-base md:w-auto md:rounded-none md:px-3 md:py-2 md:text-sm" id="tabBtnLookup" data-bs-toggle="tab" data-bs-target="#panelLookup" type="button"><span>🔎</span> Fee &amp; Item Lookup</button>
+            <li>
+                <button class="portal-tab-btn" id="tabBtnLookup" data-bs-toggle="tab" data-bs-target="#panelLookup" type="button"><span>🔎</span> Fee &amp; Item Lookup</button>
             </li>
-            <li class="w-full md:w-auto">
-                <button class="portal-tab-btn flex w-full items-center gap-2 rounded-lg px-3 py-3 text-left text-base md:w-auto md:rounded-none md:px-3 md:py-2 md:text-sm" id="tabBtnItems" data-bs-toggle="tab" data-bs-target="#panelItems" type="button"><span>🗂️</span> Item &amp; Activity Management</button>
+            <li>
+                <button class="portal-tab-btn" id="tabBtnItems" data-bs-toggle="tab" data-bs-target="#panelItems" type="button"><span>🗂️</span> Item &amp; Activity Management</button>
             </li>
-            <li class="w-full md:w-auto">
-                <button class="portal-tab-btn flex w-full items-center gap-2 rounded-lg px-3 py-3 text-left text-base md:w-auto md:rounded-none md:px-3 md:py-2 md:text-sm" id="tabBtnItemEnq" data-bs-toggle="tab" data-bs-target="#panelItemEnq" type="button"><span>📨</span> Parent Enquiries</button>
+            <li>
+                <button class="portal-tab-btn" id="tabBtnItemEnq" data-bs-toggle="tab" data-bs-target="#panelItemEnq" type="button"><span>📨</span> Parent Enquiries</button>
             </li>
-            <li class="w-full md:w-auto">
-                <button class="portal-tab-btn flex w-full items-center gap-2 rounded-lg px-3 py-3 text-left text-base md:w-auto md:rounded-none md:px-3 md:py-2 md:text-sm" id="tabBtnBills" data-bs-toggle="tab" data-bs-target="#panelBills" type="button">
+            <li>
+                <button class="portal-tab-btn" id="tabBtnBills" data-bs-toggle="tab" data-bs-target="#panelBills" type="button">
                     <span>🧾</span> Session Bills
                 </button>
             </li>
-            <li class="w-full md:w-auto">
-                <button class="portal-tab-btn flex w-full items-center gap-2 rounded-lg px-3 py-3 text-left text-base md:w-auto md:rounded-none md:px-3 md:py-2 md:text-sm" id="tabBtnSettings" data-bs-toggle="tab" data-bs-target="#panelSettings" type="button">
+            <li>
+                <button class="portal-tab-btn" id="tabBtnSettings" data-bs-toggle="tab" data-bs-target="#panelSettings" type="button">
                     <span>⚙️</span> System Settings
                 </button>
             </li>
@@ -76,12 +116,7 @@
     </nav>
 
     <!-- Main Content Area -->
-    <main class="mx-auto w-full min-w-0 px-4 py-4 md:px-6 md:py-6" id="mainApp" style="display: none;">
-        <div class="mb-4">
-            <h1 class="mb-1 text-xl font-bold leading-tight text-slate-900 md:text-3xl">Admin Dashboard</h1>
-            <p class="mb-0 small text-muted">Manage enquiries, payments, fees and school settings.</p>
-        </div>
-
+    <main class="container-fluid px-3 px-md-4 py-3 py-md-4" id="mainApp" style="display: none;">
         
         <!-- Tab Content Panels -->
         <div class="tab-content" id="dashboardTabsContent">
@@ -90,21 +125,21 @@
             <div class="tab-pane fade show active" id="panelEnquiries" role="tabpanel">
                 
                 <!-- Stat Cards Row (Image 2) -->
-                <div class="mb-4 grid w-full grid-cols-1 gap-3 md:grid-cols-3">
-                    <div class="stat-col min-w-0">
-                        <div class="stat-card p-4 md:p-6">
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="stat-card">
                             <div class="stat-card-title">Total Enquiries</div>
                             <div class="stat-card-value val-total" id="statTotalEnquiries">0</div>
                         </div>
                     </div>
-                    <div class="stat-col min-w-0">
-                        <div class="stat-card p-4 md:p-6">
+                    <div class="col-md-4">
+                        <div class="stat-card">
                             <div class="stat-card-title">Pending Review</div>
                             <div class="stat-card-value val-pending" id="statPendingEnquiries">0</div>
                         </div>
                     </div>
-                    <div class="stat-col min-w-0">
-                        <div class="stat-card p-4 md:p-6">
+                    <div class="col-md-4">
+                        <div class="stat-card">
                             <div class="stat-card-title">Contacted / Closed</div>
                             <div class="stat-card-value val-closed" id="statClosedEnquiries">0</div>
                         </div>
@@ -113,11 +148,11 @@
 
                 <!-- Search and Filters Bar (Image 2) -->
                 <div class="filter-card">
-                    <div class="grid w-full grid-cols-1 gap-2 md:grid-cols-12">
-                        <div class="min-w-0 md:col-span-6">
+                    <div class="row g-2">
+                        <div class="col-md-6">
                             <input type="text" id="searchEnquiries" class="form-control filter-input" placeholder="Search by name, phone, email...">
                         </div>
-                        <div class="min-w-0 md:col-span-3">
+                        <div class="col-md-3">
                             <select id="filterClassEnquiries" class="form-select filter-select">
                                 <option value="">All Classes</option>
                                 <option value="Creche">Creche</option>
@@ -131,7 +166,7 @@
                                 <option value="College">College</option>
                             </select>
                         </div>
-                        <div class="min-w-0 md:col-span-3">
+                        <div class="col-md-3">
                             <select id="filterStatusEnquiries" class="form-select filter-select">
                                 <option value="">All Statuses</option>
                                 <option value="pending">Pending / New</option>
@@ -144,7 +179,7 @@
 
                 <!-- Enquiries Table (Image 2) -->
                 <div class="table-card">
-                    <div class="table-responsive w-full overflow-x-auto">
+                    <div class="table-responsive">
                         <table class="custom-table align-middle">
                             <thead>
                                 <tr>
@@ -167,21 +202,21 @@
             <!-- PANEL 2: PAYMENT APPROVALS -->
             <div class="tab-pane fade" id="panelPayments" role="tabpanel">
                 
-                <div class="mb-4 grid w-full grid-cols-1 gap-3 md:grid-cols-3">
-                    <div class="stat-col min-w-0">
-                        <div class="stat-card p-4 md:p-6">
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="stat-card">
                             <div class="stat-card-title">Total Submissions</div>
                             <div class="stat-card-value val-total" id="statTotalPayments">0</div>
                         </div>
                     </div>
-                    <div class="stat-col min-w-0">
-                        <div class="stat-card p-4 md:p-6">
+                    <div class="col-md-4">
+                        <div class="stat-card">
                             <div class="stat-card-title">Pending Verification</div>
                             <div class="stat-card-value val-pending" id="statPendingPayments">0</div>
                         </div>
                     </div>
-                    <div class="stat-col min-w-0">
-                        <div class="stat-card p-4 md:p-6">
+                    <div class="col-md-4">
+                        <div class="stat-card">
                             <div class="stat-card-title">Approved Payments</div>
                             <div class="stat-card-value val-closed" id="statApprovedPayments">0</div>
                         </div>
@@ -189,18 +224,18 @@
                 </div>
 
                 <div class="filter-card">
-                    <div class="grid w-full grid-cols-1 gap-2 md:grid-cols-12">
-                        <div class="min-w-0 md:col-span-6">
+                    <div class="row g-2">
+                        <div class="col-md-6">
                             <input type="text" id="searchPayments" class="form-control filter-input" placeholder="Search child name, parent name, email...">
                         </div>
-                        <div class="min-w-0 md:col-span-3">
+                        <div class="col-md-3">
                             <select id="filterAccountPayments" class="form-select filter-select">
                                 <option value="">All Accounts</option>
                                 <option value="Primary">Primary School Account</option>
                                 <option value="College">College Account</option>
                             </select>
                         </div>
-                        <div class="min-w-0 md:col-span-3">
+                        <div class="col-md-3">
                             <select id="filterStatusPayments" class="form-select filter-select">
                                 <option value="">All Statuses</option>
                                 <option value="pending">Pending</option>
@@ -212,7 +247,7 @@
                 </div>
 
                 <div class="table-card">
-                    <div class="table-responsive w-full overflow-x-auto">
+                    <div class="table-responsive">
                         <table class="custom-table align-middle">
                             <thead>
                                 <tr>
@@ -237,68 +272,68 @@
             <!-- PANEL: FEE & ITEM LOOKUP -->
             <div class="tab-pane fade" id="panelLookup" role="tabpanel">
                 <div class="filter-card">
-                    <div class="grid w-full grid-cols-1 gap-2 md:grid-cols-12">
-                        <div class="col-span-full"><input type="search" id="lkQuery" list="lkNames" class="form-control filter-input form-control-lg" placeholder="Search any fee, uniform, club or service, e.g. tuition, blazer, chess, bus" autocomplete="off"><datalist id="lkNames"></datalist></div>
-                        <div class="min-w-0 md:col-span-4"><select id="lkCat" class="form-select filter-select"></select></div>
-                        <div class="min-w-0 md:col-span-4"><select id="lkClass" class="form-select filter-select"></select></div>
-                        <div class="min-w-0 md:col-span-4"><select id="lkTerm" class="form-select filter-select"><option value="">All terms</option><option value="t1">First Term</option><option value="t2">Second Term</option><option value="t3">Third Term</option></select></div>
+                    <div class="row g-2">
+                        <div class="col-12"><input type="search" id="lkQuery" list="lkNames" class="form-control filter-input form-control-lg" placeholder="Search any fee, uniform, club or service, e.g. tuition, blazer, chess, bus" autocomplete="off"><datalist id="lkNames"></datalist></div>
+                        <div class="col-md-4"><select id="lkCat" class="form-select filter-select"></select></div>
+                        <div class="col-md-4"><select id="lkClass" class="form-select filter-select"></select></div>
+                        <div class="col-md-4"><select id="lkTerm" class="form-select filter-select"><option value="">All terms</option><option value="t1">First Term</option><option value="t2">Second Term</option><option value="t3">Third Term</option></select></div>
                     </div>
                 </div>
                 <div class="small text-muted mb-2" id="lkCount"></div>
-                <div class="grid w-full grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3" id="lkResults"></div>
+                <div class="row g-3" id="lkResults"></div>
             </div>
 
             <!-- PANEL: ITEM & ACTIVITY MANAGEMENT -->
             <div class="tab-pane fade" id="panelItems" role="tabpanel">
                 <div class="filter-card">
-                    <div class="grid w-full grid-cols-1 gap-2 md:grid-cols-12">
-                        <div class="min-w-0 md:col-span-4"><input type="search" id="itSearch" class="form-control filter-input" placeholder="Search items…"></div>
-                        <div class="min-w-0 md:col-span-3"><select id="itFilterCat" class="form-select filter-select"></select></div>
-                        <div class="flex w-full flex-col gap-2 md:col-span-5 md:flex-row"><button class="btn btn-view-action w-full fw-bold md:w-auto md:flex-1" id="btnItemAdd">+ Add Item</button><button class="btn btn-outline-secondary w-full fw-bold md:w-auto md:flex-1" id="btnItemSeed">Load school price list</button></div>
+                    <div class="row g-2">
+                        <div class="col-md-4"><input type="search" id="itSearch" class="form-control filter-input" placeholder="Search items…"></div>
+                        <div class="col-md-3"><select id="itFilterCat" class="form-select filter-select"></select></div>
+                        <div class="col-md-5 d-flex gap-2"><button class="btn btn-view-action fw-bold flex-fill" id="btnItemAdd">+ Add Item</button><button class="btn btn-outline-secondary fw-bold flex-fill" id="btnItemSeed">Load school price list</button></div>
                     </div>
                 </div>
-                <div class="table-card"><div class="table-responsive w-full overflow-x-auto"><table class="custom-table align-middle"><thead><tr><th>Item</th><th>Category</th><th>Price</th><th>Billing</th><th>Status</th><th></th></tr></thead><tbody id="itTable"></tbody></table></div></div>
+                <div class="table-card"><div class="table-responsive"><table class="custom-table align-middle"><thead><tr><th>Item</th><th>Category</th><th>Price</th><th>Billing</th><th>Status</th><th></th></tr></thead><tbody id="itTable"></tbody></table></div></div>
             </div>
 
             <!-- PANEL: PARENT ENQUIRIES (optional items and activities) -->
             <div class="tab-pane fade" id="panelItemEnq" role="tabpanel">
                 <div class="filter-card">
-                    <div class="grid w-full grid-cols-1 gap-2 md:grid-cols-12">
-                        <div class="min-w-0 md:col-span-5"><input type="search" id="ieSearch" class="form-control filter-input" placeholder="Search parent, student, class or item…"></div>
-                        <div class="min-w-0 md:col-span-4"><select id="ieStatus" class="form-select filter-select"></select></div>
-                        <div class="min-w-0 md:col-span-3"><input type="date" id="ieFrom" class="form-control filter-input" title="Submitted on or after"></div>
+                    <div class="row g-2">
+                        <div class="col-md-5"><input type="search" id="ieSearch" class="form-control filter-input" placeholder="Search parent, student, class or item…"></div>
+                        <div class="col-md-4"><select id="ieStatus" class="form-select filter-select"></select></div>
+                        <div class="col-md-3"><input type="date" id="ieFrom" class="form-control filter-input" title="Submitted on or after"></div>
                     </div>
                 </div>
-                <div class="table-card"><div class="table-responsive w-full overflow-x-auto"><table class="custom-table align-middle"><thead><tr><th>Date</th><th>Parent</th><th>Student</th><th>Class</th><th>Items</th><th>Status</th><th></th></tr></thead><tbody id="ieTable"><tr><td colspan="7" class="text-center py-4 text-muted">Loading enquiries...</td></tr></tbody></table></div></div>
+                <div class="table-card"><div class="table-responsive"><table class="custom-table align-middle"><thead><tr><th>Date</th><th>Parent</th><th>Student</th><th>Class</th><th>Items</th><th>Status</th><th></th></tr></thead><tbody id="ieTable"><tr><td colspan="7" class="text-center py-4 text-muted">Loading enquiries...</td></tr></tbody></table></div></div>
             </div>
 
             <!-- PANEL: SESSION BILL MANAGEMENT -->
             <div class="tab-pane fade" id="panelBills" role="tabpanel">
-                <div class="mb-2 grid w-full grid-cols-2 gap-3 md:grid-cols-4">
-                    <div class="min-w-0"><div class="stat-card p-4 md:p-6"><div class="stat-card-title">Active Session</div><div class="stat-card-value val-total" id="billStatSession" style="font-size:1.5rem">—</div></div></div>
-                    <div class="min-w-0"><div class="stat-card p-4 md:p-6"><div class="stat-card-title">Fee Categories</div><div class="stat-card-value val-total" id="billStatCats">6</div></div></div>
-                    <div class="min-w-0"><div class="stat-card p-4 md:p-6"><div class="stat-card-title">Published (selected session)</div><div class="stat-card-value val-closed" id="billStatPub">0</div></div></div>
-                    <div class="min-w-0"><div class="stat-card p-4 md:p-6"><div class="stat-card-title">Drafts (selected session)</div><div class="stat-card-value val-pending" id="billStatDraft">0</div></div></div>
+                <div class="row g-3 mb-2">
+                    <div class="col-12 col-md-3"><div class="stat-card"><div class="stat-card-title">Active Session</div><div class="stat-card-value val-total" id="billStatSession" style="font-size:1.5rem">—</div></div></div>
+                    <div class="col-12 col-md-3"><div class="stat-card"><div class="stat-card-title">Fee Categories</div><div class="stat-card-value val-total" id="billStatCats">6</div></div></div>
+                    <div class="col-12 col-md-3"><div class="stat-card"><div class="stat-card-title">Published (selected session)</div><div class="stat-card-value val-closed" id="billStatPub">0</div></div></div>
+                    <div class="col-12 col-md-3"><div class="stat-card"><div class="stat-card-title">Drafts (selected session)</div><div class="stat-card-value val-pending" id="billStatDraft">0</div></div></div>
                 </div>
                 <div class="small text-muted mb-3" id="billLastPub">No schedule has been published yet.</div>
 
                 <div class="filter-card">
-                    <div class="grid w-full grid-cols-1 gap-2 md:grid-cols-12">
-                        <div class="min-w-0 md:col-span-4"><label class="form-label fw-bold small mb-1">Academic Session</label><input type="text" id="billSession" class="form-control filter-input" placeholder="2026/2027" maxlength="9"></div>
-                        <div class="min-w-0 md:col-span-4"><label class="form-label fw-bold small mb-1">Class / Category</label><select id="billCat" class="form-select filter-select"></select></div>
-                        <div class="min-w-0 md:col-span-4"><label class="form-label fw-bold small mb-1">Academic Term</label>
+                    <div class="row g-2">
+                        <div class="col-md-4"><label class="form-label fw-bold small mb-1">Academic Session</label><input type="text" id="billSession" class="form-control filter-input" placeholder="2026/2027" maxlength="9"></div>
+                        <div class="col-md-4"><label class="form-label fw-bold small mb-1">Class / Category</label><select id="billCat" class="form-select filter-select"></select></div>
+                        <div class="col-md-4"><label class="form-label fw-bold small mb-1">Academic Term</label>
                             <select id="billTerm" class="form-select filter-select"><option value="t1">First Term</option><option value="t2">Second Term</option><option value="t3">Third Term</option></select></div>
                     </div>
                 </div>
 
                 <div class="table-card p-3 mb-3">
-                    <div class="mb-3 flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                         <h6 class="fw-bold mb-0" id="billEditorTitle">Fee Components</h6>
                         <span class="bill-pill none" id="billStatus">NOT SAVED</span>
                     </div>
-                    <div class="grid w-full grid-cols-2 gap-3 md:grid-cols-4" id="billFields"></div>
+                    <div class="row g-3" id="billFields"></div>
                     <div class="mt-3 p-3 bg-light rounded border" id="billTotals"></div>
-                    <div class="mt-3 flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+                    <div class="d-flex flex-wrap gap-2 mt-3">
                         <button class="btn btn-outline-secondary fw-bold" id="btnBillDraft"><i class="bi bi-save me-1"></i> Save Draft</button>
                         <button class="btn btn-outline-secondary fw-bold" id="btnBillReview"><i class="bi bi-eye me-1"></i> Preview / Review</button>
                         <button class="btn btn-view-action fw-bold" id="btnBillPublish"><i class="bi bi-cloud-upload me-1"></i> Publish Fee Schedule</button>
@@ -309,15 +344,15 @@
 
                 <div class="table-card p-3">
                     <h6 class="fw-bold mb-3">Schedule overview for the selected session</h6>
-                    <div class="table-responsive w-full overflow-x-auto"><table class="custom-table align-middle"><thead><tr><th>Category</th><th>First Term</th><th>Second Term</th><th>Third Term</th></tr></thead><tbody id="billOverview"></tbody></table></div>
+                    <div class="table-responsive"><table class="custom-table align-middle"><thead><tr><th>Category</th><th>First Term</th><th>Second Term</th><th>Third Term</th></tr></thead><tbody id="billOverview"></tbody></table></div>
                 </div>
             </div>
 
             <!-- PANEL 3: SYSTEM SETTINGS -->
             <div class="tab-pane fade" id="panelSettings" role="tabpanel">
-                <div class="settings-wrap mx-auto w-full max-w-2xl">
+                <div class="col-lg-6 mx-auto">
                     <div class="stat-card p-4">
-                        <h5 class="mb-3 flex items-center gap-2 text-xl font-bold md:text-2xl">
+                        <h5 class="fw-bold mb-3 d-flex align-items-center">
                             <i class="bi bi-sliders text-warning me-2"></i> Academic Session Control
                         </h5>
                         <p class="text-muted small mb-4">
@@ -336,18 +371,18 @@
                                 <input type="text" class="form-control filter-input" id="settingActiveSession" placeholder="e.g. 2026/2027" required pattern="^\d{4}\/\d{4}$">
                                 <div class="form-text small">Format must be standard academic pattern: YYYY/YYYY (e.g., 2026/2027).</div>
                             </div>
-                            <button type="submit" class="btn btn-view-action w-full w-100 py-2 fw-bold" id="btnSaveSettings">
+                            <button type="submit" class="btn btn-view-action w-100 py-2 fw-bold" id="btnSaveSettings">
                                 <i class="bi bi-save me-1"></i> Save Session Settings
                             </button>
                         </form>
                     </div>
 
                     <div class="stat-card p-4 mt-4">
-                        <h5 class="mb-3 flex items-center gap-2 text-xl font-bold md:text-2xl">
+                        <h5 class="fw-bold mb-3 d-flex align-items-center">
                             <i class="bi bi-c-circle text-warning me-2"></i> Footer Copyright Year
                         </h5>
                         <p class="text-muted small mb-4">
-                            Controls only the year in <code>&copy; 2026 Tulip Spring Schools. All rights reserved.</code> Leave it empty and the year follows the calendar by itself.
+                            Controls only the year in <code>&copy;  2026 Tulip Spring Schools. All rights reserved.</code> Leave it empty and the year follows the calendar by itself.
                         </p>
 
                         <div id="copyrightAlert" class="alert alert-success d-none mb-3" role="alert">
@@ -361,7 +396,7 @@
                                 <input type="text" class="form-control filter-input" id="settingCopyrightYear" placeholder="Empty = automatic (current year)" inputmode="numeric" maxlength="4" pattern="^\d{4}$">
                                 <div class="form-text small">Four digits (e.g., 2026), or leave empty for automatic.</div>
                             </div>
-                            <button type="submit" class="btn btn-view-action w-full w-100 py-2 fw-bold" id="btnSaveCopyright">
+                            <button type="submit" class="btn btn-view-action w-100 py-2 fw-bold" id="btnSaveCopyright">
                                 <i class="bi bi-save me-1"></i> Save Copyright Year
                             </button>
                         </form>
@@ -373,11 +408,9 @@
     </main>
 
     <!-- Footer -->
-    <footer>
-        <div class="footer-inner">
-            <div class="footer-copy">&copy; 2026 Tulip Spring Schools. All rights reserved.</div>
-            <div class="footer-security small text-muted"><i class="bi bi-shield-lock-fill" aria-hidden="true"></i><span>Secured via Firebase Cloud Infrastructure</span></div>
-        </div>
+    <footer class="admin-footer d-flex justify-content-between align-items-center flex-wrap">
+        <div>&copy; <span data-copyright-year>2026</span> Tulip Spring Schools. All rights reserved.</div>
+        <div class="small text-muted">Secured via Firebase Cloud Infrastructure</div>
     </footer>
 
     <!-- Login Modal Screen -->
@@ -387,7 +420,7 @@
                 <div class="modal-header text-white" style="background-color: var(--nav-bg);">
                     <h5 class="modal-title fw-bold" style="font-family: 'Cinzel', serif;">Admin Authentication</h5>
                 </div>
-                <div class="modal-body p-4 md:p-6 bg-white">
+                <div class="modal-body p-4 bg-white">
                     <div id="loginAlert" class="alert alert-danger d-none" role="alert"></div>
                     <form id="loginForm">
                         <div class="mb-3">
@@ -405,7 +438,7 @@
                             <input class="form-check-input" type="checkbox" id="chkRememberAdmin" checked>
                             <label class="form-check-label small text-muted" for="chkRememberAdmin">Remember my email on this device</label>
                         </div>
-                        <button type="submit" class="btn btn-view-action w-full w-100 py-2 fw-bold">Sign In to Dashboard</button>
+                        <button type="submit" class="btn btn-view-action w-100 py-2 fw-bold">Sign In to Dashboard</button>
                     </form>
                 </div>
             </div>
@@ -420,7 +453,7 @@
                     <h5 class="modal-title fw-bold">Admission Enquiry Details</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
-                <div class="modal-body p-4 md:p-6" id="enquiryModalBody">
+                <div class="modal-body p-4" id="enquiryModalBody">
                     <!-- Dynamic Body -->
                 </div>
             </div>
@@ -429,13 +462,13 @@
 
     <!-- Modal: Review Payment Proof -->
     <div class="modal fade" id="paymentModal" tabindex="-1">
-        <div class="modal-dialog modal-lg modal-dialog-centered modal-fullscreen-sm-down">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content border-0 shadow" style="border-radius: 12px;">
                 <div class="modal-header border-0 pb-0">
                     <h5 class="modal-title fw-bold">Payment Proof Verification</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
-                <div class="modal-body p-4 md:p-6" id="paymentModalBody">
+                <div class="modal-body p-4" id="paymentModalBody">
                     <!-- Dynamic Body -->
                 </div>
             </div>
@@ -444,35 +477,35 @@
 
     <!-- Modal: Add / Edit Item -->
     <div class="modal fade" id="itemModal" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable modal-fullscreen-sm-down"><div class="modal-content border-0 shadow" style="border-radius:12px;">
+        <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable"><div class="modal-content border-0 shadow" style="border-radius:12px;">
             <div class="modal-header border-0 pb-0"><h5 class="modal-title fw-bold" id="itModalTitle">Item</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
-            <div class="modal-body p-4 md:p-6">
+            <div class="modal-body p-4">
                 <input type="hidden" id="itId">
-                <div class="grid w-full grid-cols-1 gap-3 md:grid-cols-12">
-                    <div class="min-w-0 md:col-span-8"><label class="form-label fw-bold small">Item / activity name</label><input type="text" id="itName" class="form-control filter-input" maxlength="100"></div>
-                    <div class="min-w-0 md:col-span-4"><label class="form-label fw-bold small">Category</label><select id="itCat" class="form-select filter-select"></select></div>
-                    <div class="min-w-0 md:col-span-4"><label class="form-label fw-bold small">Price (₦)</label><input type="number" min="0" step="0.01" id="itPrice" class="form-control filter-input" placeholder="Leave empty if not confirmed"></div>
-                    <div class="min-w-0 md:col-span-4"><label class="form-label fw-bold small">Highest price (₦, for a range)</label><input type="number" min="0" step="0.01" id="itPriceMax" class="form-control filter-input" placeholder="Optional"></div>
-                    <div class="min-w-0 md:col-span-4"><label class="form-label fw-bold small">Billing frequency</label><select id="itBilling" class="form-select filter-select"></select></div>
-                    <div class="col-span-full"><label class="form-label fw-bold small">Applies to classes (none ticked = all)</label><div id="itClasses" class="flex flex-wrap gap-3 text-sm"></div></div>
-                    <div class="col-span-full"><label class="form-label fw-bold small">Applies to terms (none ticked = all)</label><div id="itTerms" class="flex flex-wrap gap-3 text-sm"></div></div>
-                    <div class="col-span-full"><label class="form-label fw-bold small">Description / conditions</label><textarea id="itNote" class="form-control filter-input" rows="2" maxlength="400"></textarea></div>
-                    <div class="col-span-full flex w-full flex-wrap gap-4 text-sm">
+                <div class="row g-3">
+                    <div class="col-md-8"><label class="form-label fw-bold small">Item / activity name</label><input type="text" id="itName" class="form-control filter-input" maxlength="100"></div>
+                    <div class="col-md-4"><label class="form-label fw-bold small">Category</label><select id="itCat" class="form-select filter-select"></select></div>
+                    <div class="col-md-4"><label class="form-label fw-bold small">Price (₦)</label><input type="number" min="0" step="0.01" id="itPrice" class="form-control filter-input" placeholder="Leave empty if not confirmed"></div>
+                    <div class="col-md-4"><label class="form-label fw-bold small">Highest price (₦, for a range)</label><input type="number" min="0" step="0.01" id="itPriceMax" class="form-control filter-input" placeholder="Optional"></div>
+                    <div class="col-md-4"><label class="form-label fw-bold small">Billing frequency</label><select id="itBilling" class="form-select filter-select"></select></div>
+                    <div class="col-12"><label class="form-label fw-bold small">Applies to classes (none ticked = all)</label><div id="itClasses" class="d-flex flex-wrap gap-3 small"></div></div>
+                    <div class="col-12"><label class="form-label fw-bold small">Applies to terms (none ticked = all)</label><div id="itTerms" class="d-flex flex-wrap gap-3 small"></div></div>
+                    <div class="col-12"><label class="form-label fw-bold small">Description / conditions</label><textarea id="itNote" class="form-control filter-input" rows="2" maxlength="400"></textarea></div>
+                    <div class="col-12 d-flex flex-wrap gap-4 small">
                         <div class="form-check"><input class="form-check-input" type="checkbox" id="itLoc"><label class="form-check-label" for="itLoc">Price depends on location</label></div>
                         <div class="form-check"><input class="form-check-input" type="checkbox" id="itConfirm"><label class="form-check-label" for="itConfirm">Needs administrative confirmation</label></div>
                         <div class="form-check"><input class="form-check-input" type="checkbox" id="itEnabled" checked><label class="form-check-label" for="itEnabled">Available (visible to parents)</label></div>
                     </div>
                 </div>
             </div>
-            <div class="modal-footer flex flex-col items-stretch gap-2 border-0 sm:flex-row sm:items-center sm:justify-end"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-view-action fw-bold" id="btnItemSave">Save Item</button></div>
+            <div class="modal-footer border-0"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-view-action fw-bold" id="btnItemSave">Save Item</button></div>
         </div></div>
     </div>
 
     <!-- Modal: Review Parent Enquiry -->
     <div class="modal fade" id="ienqModal" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable modal-fullscreen-sm-down"><div class="modal-content border-0 shadow" style="border-radius:12px;">
+        <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable"><div class="modal-content border-0 shadow" style="border-radius:12px;">
             <div class="modal-header border-0 pb-0"><h5 class="modal-title fw-bold">Review Parent Enquiry</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
-            <div class="modal-body p-4 md:p-6" id="ienqBody"></div>
+            <div class="modal-body p-4" id="ienqBody"></div>
         </div></div>
     </div>
 
@@ -480,8 +513,8 @@
     <div class="modal fade" id="billReviewModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow" style="border-radius:12px;">
             <div class="modal-header border-0 pb-0"><h5 class="modal-title fw-bold">Review Fee Schedule</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
-            <div class="modal-body p-4 md:p-6" id="billReviewBody"></div>
-            <div class="modal-footer flex flex-col items-stretch gap-2 border-0 sm:flex-row sm:items-center sm:justify-end"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button><button class="btn btn-view-action fw-bold" id="btnBillConfirmPublish">Confirm &amp; Publish</button></div>
+            <div class="modal-body p-4" id="billReviewBody"></div>
+            <div class="modal-footer border-0"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button><button class="btn btn-view-action fw-bold" id="btnBillConfirmPublish">Confirm &amp; Publish</button></div>
         </div></div>
     </div>
 
@@ -489,19 +522,18 @@
     <div class="modal fade" id="balanceConfirmModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 shadow" style="border-radius:12px;">
             <div class="modal-header border-0 pb-0"><h5 class="modal-title fw-bold">Confirm Outstanding Balance</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
-            <div class="modal-body p-4 md:p-6" id="balConfirmBody"></div>
-            <div class="modal-footer flex flex-col items-stretch gap-2 border-0 sm:flex-row sm:items-center sm:justify-end"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-view-action fw-bold" id="btnBalConfirm">Yes, Send to Parent</button></div>
+            <div class="modal-body p-4" id="balConfirmBody"></div>
+            <div class="modal-footer border-0"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-view-action fw-bold" id="btnBalConfirm">Yes, Send to Parent</button></div>
         </div></div>
     </div>
 
     <!-- Bootstrap 5 Bundle JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
+    <!-- Mobile navigation toggle (kept separate so it works before/without the Firebase module) -->
+    <script src="script/script5-nav.js"></script>
+
     <!-- Firebase SDK v11.10.0 ES Modules -->
-
-    <!-- Mobile: keep the active tab visible in the scrolling tab strip -->
-
-    <!-- Mobile off-canvas navigation drawer -->
-<script src="script/script5.js" defer></script>
+    <script type="module" src="script/script5.js"></script>
 </body>
 </html>

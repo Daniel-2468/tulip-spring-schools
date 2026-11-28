@@ -1,16 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <meta name="theme-color" content="#0F2044">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Tulip Spring Schools - Nurturing excellence from Kindergarten to SS3. Top-tier academics, moral integrity, and modern facilities."/>
+  <title>Tulip Spring Schools | Nurturing Excellence (KG – SS3)</title>
   
-  <link rel="icon" href="./images/logo-icon.png" type="image/png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600&amp;family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="icon" href="images/logo-icon.png" type="image/png"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
 
-  <!-- ============================================== -->
+  <!-- Google reCAPTCHA v3 (invisible, site key only) -->
+  <script src="https://www.google.com/recaptcha/api.js?render=6LcU0zMuAAAAAJoxXyVZ5e5kNWQi3y99oARzkba8"></script>
+
+  <!-- ============================================================ -->
+  <!-- FIREBASE: single authoritative initialization for this page  -->
+  <!-- The compat SDK exposes window.firebase, so every feature below -->
+  <!-- shares one app, one Firestore instance and one Auth instance.  -->
+  <!-- ============================================================ -->
+  <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth-compat.js"></script>
+
+    <!-- ============================================== -->
   <!-- SEO & SOCIAL SHARING (WhatsApp / Facebook / X) -->
   <!-- ============================================== -->
   <title>Tulip Spring Schools | Nurturing Excellence &amp; Future Leaders</title>
@@ -42,28 +55,318 @@
 
   <!-- Google rich result: tells search engines this is a school -->
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "School",
-    "name": "Tulip Spring Schools",
-    "url": "https://www.tulipspringschools.com/",
-    "logo": "https://www.tulipspringschools.com/images/logo-full.png",
-    "image": "https://www.tulipspringschools.com/images/logo-full.png",
-    "description": "Quality education from Creche, Nursery and Primary to College, with strong moral values and modern learning facilities.",
-    "telephone": "+2347082961167",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "4 Co-operative Villa Road, Badore",
-      "addressLocality": "Ajah",
-      "addressRegion": "Lagos",
-      "addressCountry": "NG"
+    {
+      "@context": "https://schema.org",
+      "@type": "School",
+      "name": "Tulip Spring Schools",
+      "url": "https://www.tulipspringschools.com/",
+      "logo": "https://www.tulipspringschools.com/images/logo-full.png",
+      "image": "https://www.tulipspringschools.com/images/logo-full.png",
+      "description": "Quality education from Creche, Nursery and Primary to College, with strong moral values and modern learning facilities.",
+      "telephone": "+2347082961167",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "4 Co-operative Villa Road, Badore",
+        "addressLocality": "Ajah",
+        "addressRegion": "Lagos",
+        "addressCountry": "NG"
+      }
     }
-  }
   </script>
   <!-- ============================================== -->
 
-  <link rel="stylesheet" href="css/css1.css">
-  <script src="https://www.google.com/recaptcha/api.js?render=6LcU0zMuAAAAAJoxXyVZ5e5kNWQi3y99oARzkba8"></script>
+    <link rel="stylesheet" href="css/css1.css">
+    <style>
+      .hero {
+        position: relative;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background: var(--navy-deep);
+      }
+      .hero-slider { position: absolute; inset: 0; z-index: 1; }
+      .hero-slide {
+        position: absolute; inset: 0;
+        opacity: 0;
+        transition: opacity 1.5s ease-in-out;
+        background-size: cover;
+        background-position: center center;
+        background-repeat: no-repeat;
+        transform: scale(1.05);
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+      }
+      .hero-slide.active {
+        opacity: 1;
+        animation: kenBurns 8s ease-in-out forwards;
+      }
+      @keyframes kenBurns {
+        from { transform: scale(1.05); }
+        to   { transform: scale(1.15); }
+      }
+
+
+
+
+
+
+
+        /* HERO BACKGROUNDS - Desktop / tablet (>= 768px): 16:9 landscape assets */
+      .hero-slide:nth-child(1) {
+        background-image: url('images/bld2.png');
+      }
+      .hero-slide:nth-child(2) {
+        background-image: url('images/stu1.jpg');
+      }
+      .hero-slide:nth-child(3) {
+        background-image: url('images/bld.png');
+      }
+
+      /* HERO BACKGROUNDS - Mobile (< 768px): 9:16 portrait assets.
+        cover + center center keeps the portrait crops full-bleed with no
+        letterboxing, and the media query leaves desktop assets untouched. */
+      @media (max-width: 767.98px) {
+        .hero-slide:nth-child(1) { background-image: url('images/bld02.png'); }
+        .hero-slide:nth-child(2) { background-image: url('images/stu01.png'); }
+        .hero-slide:nth-child(3) { background-image: url('images/bld0.png'); }
+      }
+
+      .hero::before {
+        display: none;
+      }
+
+      /* HERO CONTENT — structural baseline shared at every breakpoint.
+        Only layout/positioning lives here; the glass-card skin is applied
+        exclusively inside the min-width: 768px query below so mobile copy
+        sits directly on the portrait background. No animation, transition
+        or transform is declared on this wrapper. */
+      .hero-content {
+        position: relative;
+        z-index: 5;
+        width: 92%;
+        max-width: 860px;
+        text-align: center;
+        margin-top: 78px;
+        padding: 1.25rem; /* mobile-first fluid padding; desktop overrides below */
+
+        /* Strict vertical stack: logo → badge → slide copy → CTA → dots.
+           overflow stays visible so the pill indicators are never clipped. */
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: auto;
+        overflow: visible;
+      }
+
+      /* ULTRA-CLEAR GLASS CARD — desktop / tablet only (>= 768px) */
+      @media (min-width: 768px) {
+        .hero-content {
+          padding: 2.5rem 2rem 2.25rem;
+
+          /* Reduced tint and light blur so background elements show through clearly */
+          background: rgba(8, 20, 40, 0.22);
+          backdrop-filter: blur(5px);
+          -webkit-backdrop-filter: blur(5px);
+
+          /* Glowing crisp border definition */
+          border: 1px solid rgba(255, 255, 255, 0.25);
+          border-radius: 24px;
+          box-shadow: 0 20px 60px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.2);
+        }
+      }
+
+
+
+
+
+      .hero-logo-wrap {
+        display: flex; justify-content: center; margin-bottom: 16px;
+      }
+      .hero-logo-icon {
+        height: 86px; width: auto;
+        filter: drop-shadow(0 0 18px rgba(93,173,226,0.45)) drop-shadow(0 0 40px rgba(192,57,43,0.25));
+        animation: logoFloat 4s ease-in-out infinite;
+      }
+      @keyframes logoFloat {
+        0%, 100% { transform: translateY(0); }
+        50%      { transform: translateY(-7px); }
+      }
+      .hero-badge {
+        display: inline-block;
+        background: rgba(212,168,67,0.15);
+        border: 1px solid rgba(212,168,67,0.45);
+        color: var(--gold-light);
+        padding: 6px 18px;
+        border-radius: 20px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.8px;
+        margin-bottom: 22px;
+      }
+      .slides {
+        position: relative;
+        width: 100%;
+        align-self: stretch;
+        display: grid; /* all slides share one cell; the tallest sets the height */
+        grid-template-columns: minmax(0, 1fr);
+        flex: 0 0 auto; /* keeps headline/subtitle/CTA block intact in the card */
+      }
+      .slide {
+        grid-area: 1 / 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateX(80px);
+        transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.9s;
+      }
+      .slide.active {
+        opacity: 1;
+        visibility: visible;
+        transform: translateX(0);
+        transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0s;
+      }
+      .slide.exit {
+        opacity: 0;
+        transform: translateX(-80px);
+      }
+      
+      /* Text Shadows added for readability over transparent background */
+      .hero-title {
+        font-family: var(--font-head);
+        font-weight: 800;
+        font-size: clamp(1.8rem, 4.8vw, 3.1rem);
+        line-height: 1.15;
+        margin-bottom: 16px;
+        background: linear-gradient(90deg, #B8860B 0%, #D4A843 18%, #F5D97A 38%, #FFF3B0 50%, #F5D97A 62%, #D4A843 82%, #B8860B 100%);
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: goldFlow 4s linear infinite;
+        text-shadow: 0 3px 15px rgba(0, 0, 0, 0.6);
+      }
+      @keyframes goldFlow {
+        0%   { background-position: 0% center; }
+        100% { background-position: 200% center; }
+      }
+      .hero-subtitle {
+        color: rgba(255,255,255,0.92);
+        font-size: clamp(0.95rem, 1.8vw, 1.12rem);
+        max-width: 580px;
+        margin: 0 auto 30px;
+        line-height: 1.7;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+      }
+      .btn-hero {
+        display: inline-block;
+        padding: 14px 42px;
+        background: var(--red);
+        color: var(--white);
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        box-shadow: 0 8px 28px rgba(192,57,43,0.42);
+
+        /* Pin the CTA to the bottom of the shared grid cell so the clearance
+           above the dots is identical on every slide. Transforms on hover or
+           focus are paint-only, so this gap never shifts layout. */
+        margin-top: auto;
+        margin-bottom: 1.75rem;
+        align-self: center;
+        margin-left: auto;
+        margin-right: auto;
+        opacity: 0;
+        transform: translateY(30px);
+        transition: opacity 0.6s ease 0.4s, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.4s, background 0.3s, box-shadow 0.3s;
+      }
+      .slide.active .btn-hero {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .btn-hero:hover {
+        background: var(--red-hover);
+        box-shadow: 0 14px 34px rgba(192,57,43,0.55);
+        transform: translateY(-3px) !important;
+      }
+
+      /* Slider Dots & Arrows — CTA margin-bottom supplies the clearance */
+      .slider-dots {
+        position: static;
+        display: flex; gap: 8px;
+        justify-content: center;
+        align-items: center;
+        margin-top: 0;
+        margin-bottom: 0;
+        flex: 0 0 auto;
+      }
+      .dot {
+        width: 10px; height: 10px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.3);
+        cursor: pointer;
+        transition: all 0.35s;
+      }
+      .dot.active {
+        background: var(--gold);
+        width: 32px;
+        border-radius: 6px;
+        box-shadow: 0 0 14px rgba(212,168,67,0.55);
+      }
+      .slider-arrow {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 48px; height: 48px;
+        background: rgba(255,255,255,0.1);
+        border: 1px solid rgba(255,255,255,0.2);
+        backdrop-filter: blur(10px);
+        border-radius: 50%;
+        color: var(--white);
+        font-size: 1.4rem;
+        display: flex; align-items: center; justify-content: center;
+        z-index: 10;
+        transition: all 0.3s;
+        cursor: pointer;
+      }
+      .slider-arrow:hover {
+        background: var(--gold);
+        color: var(--navy);
+        border-color: var(--gold);
+      }
+      .slider-arrow.prev { left: 28px; }
+      .slider-arrow.next { right: 28px; }
+
+
+      /* ===== STATS COUNTER BAR ===== */
+      .stats-bar {
+        background: var(--navy);
+        padding: 40px 0;
+        border-bottom: 3px solid var(--gold);
+      }
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 30px;
+        text-align: center;
+      }
+      .stat-item h3 {
+        font-family: var(--font-head);
+        font-size: 2.5rem;
+        color: var(--gold-light);
+        margin-bottom: 4px;
+      }
+      .stat-item p {
+        color: rgba(255,255,255,0.8);
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+    </style>
 </head>
 <body>
 
@@ -72,11 +375,11 @@
     <div class="nav-container">
       <a href="#home" class="nav-brand">
         <!-- Logo Desktop -->
-        <img src="./images/logo-full.png" alt="Tulip Spring Schools Logo" class="nav-logo-full" width="1261" height="1247"
-             onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+        <img src="images/logo-full.png" alt="Tulip Spring Schools Logo" class="nav-logo-full"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"/>
         <!-- Logo Mobile / Fallback -->
-        <img src="./images/logo-icon.png" alt="TSS Icon" class="nav-logo-icon" width="1261" height="1247"
-             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <img src="images/logo-icon.png" alt="TSS Icon" class="nav-logo-icon"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"/>
         <!-- Pure CSS/HTML Fallback -->
         <div class="nav-brand-fallback" style="display:none;">🌷</div>
         <div class="nav-brand-text">
@@ -88,20 +391,20 @@
         </div>
       </a>
 
-      <div class="nav-links" id="navLinks">
-        <a href="#home" class="nav-target is-active">Home</a>
-        <a href="#about" class="nav-target">About</a>
-        <a href="#academics" class="nav-target">Academics</a>
-        <a href="#uniform" class="nav-target">Uniform</a>
-        <a href="#tour" class="nav-target">Campus Tour</a>
-        <a href="#admissions" class="nav-target">Admissions</a>
-        <a href="#contact" class="nav-target">Contact</a>
-        <a href="./discover.html">Discover</a>
-        <a href="./access.html">Fees & Portal</a>        
-        <a href="#contact" class="nav-cta">Apply Now</a>       
+      <div class="nav-links navbar-nav" id="navLinks">
+        <a href="#home" class="nav-target nav-link active">Home</a>
+        <a href="#about" class="nav-target nav-link">About</a>
+        <a href="#academics" class="nav-target nav-link">Academics</a>
+        <a href="#uniform" class="nav-target nav-link">Uniform</a>
+        <a href="#tour" class="nav-target nav-link">Campus Tour</a>
+        <a href="#admissions" class="nav-target nav-link">Admissions</a>
+        <a href="#contact" class="nav-target nav-link">Contact</a>
+        <a href="discover.html" class="nav-target nav-excluded">Discover</a>
+        <a href="access.html" class="nav-target nav-excluded">Fees&Portal</a>
+        <a href="#contact" class="btn nav-cta">Apply Now</a>
       </div>
 
-      <button type="button" class="hamburger" id="hamburger" aria-label="Toggle navigation menu" aria-controls="navLinks" aria-expanded="false">
+      <button class="hamburger" id="hamburger" aria-label="Toggle navigation menu">
         <span></span><span></span><span></span>
       </button>
     </div>
@@ -117,15 +420,14 @@
     </div>
 
     <!-- Interactive navigation arrows -->
-    <button type="button" class="slider-arrow prev" id="prevBtn" aria-label="Previous Slide">‹</button>
-    <button type="button" class="slider-arrow next" id="nextBtn" aria-label="Next Slide">›</button>
+    <button class="slider-arrow prev" id="prevBtn" aria-label="Previous Slide">‹</button>
+    <button class="slider-arrow next" id="nextBtn" aria-label="Next Slide">›</button>
 
     <!-- Clear Glass Card -->
     <div class="hero-content">
       <div class="hero-logo-wrap">
-        <img src="./images/logo-icon.png" alt="Tulip Spring Schools Emblem" class="hero-logo-icon" width="1261" height="1247"
-             onerror="this.style.display='none'; this.nextElementSibling.hidden=false;">
-        <div class="hero-logo-fallback" hidden>🌷</div>
+        <img src="images/logo-icon.png" alt="Tulip Spring Schools Emblem" class="hero-logo-icon"
+             onerror="this.outerHTML='<div style=&quot;font-size:3.5rem;filter:drop-shadow(0 0 12px rgba(93,173,226,0.5))&quot;>🌷</div>'"/>
       </div>
 
       <div class="hero-badge">🌟 ADMISSIONS OPEN FOR <span data-academic-session>2026/2027</span> ACADEMIC SESSION</div>
@@ -159,11 +461,17 @@
         </div>
       </div>
 
-      <!-- Slider dots -->
-      <div class="slider-dots" id="sliderDots">
-        <button type="button" class="dot active" data-index="0" aria-label="Go to slide 1" aria-current="true"></button>
-        <button type="button" class="dot" data-index="1" aria-label="Go to slide 2" aria-current="false"></button>
-        <button type="button" class="dot" data-index="2" aria-label="Go to slide 3" aria-current="false"></button>
+      <!-- Slider dots: one shared 3-dot pagination control inside the glass card,
+           directly below the active slide's CTA. Geometry is set inline; mobile
+           sizing and touch targets are handled in css/css1.css. -->
+      <div class="slider-dots carousel-indicators-custom" id="sliderDots"
+           style="display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 0; margin-bottom: 0;">
+        <span class="dot active" data-index="0" style="width: 24px; height: 8px; border-radius: 4px; background: #f59e0b; transition: all 0.3s ease; background-color: #f59e0b;"
+              role="button" tabindex="0" aria-label="Go to slide 1" aria-current="true"></span>
+        <span class="dot" data-index="1" style="width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.45); cursor: pointer; transition: all 0.3s ease; background-color: rgba(255, 255, 255, 0.45);"
+              role="button" tabindex="0" aria-label="Go to slide 2"></span>
+        <span class="dot" data-index="2" style="width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.45); cursor: pointer; transition: all 0.3s ease; background-color: rgba(255, 255, 255, 0.45);"
+              role="button" tabindex="0" aria-label="Go to slide 3"></span>
       </div>
     </div>
 
@@ -173,22 +481,21 @@
   <!-- ===== STATS COUNTER BAR ===== -->
   <section class="stats-bar">
     <div class="container">
-      <h2 class="visually-hidden">Tulip Spring Schools at a glance</h2>
       <div class="stats-grid">
         <div class="stat-item">
-          <div class="stat-number">500+</div>
+          <h3>500+</h3>
           <p>Enrolled Students</p>
         </div>
         <div class="stat-item">
-          <div class="stat-number">100%</div>
+          <h3>100%</h3>
           <p>Dedicated Educators</p>
         </div>
         <div class="stat-item">
-          <div class="stat-number">98.5%</div>
+          <h3>98.5%</h3>
           <p>WAEC/BECE Distinction</p>
         </div>
         <div class="stat-item">
-          <div class="stat-number">15+</div>
+          <h3>15+</h3>
           <p>Years of Excellence</p>
         </div>
       </div>
@@ -205,9 +512,9 @@
       <div class="video-wrapper">
         <!-- Smart Autoplay Tour Video (Muted by Default) -->
         <video 
-          id="tourVideo" aria-label="Tulip Spring Schools campus tour video" 
-          src="./video/skl1.mp4" 
-          poster="./images/bld4.png" 
+          id="tourVideo" 
+          src="video/skl1.mp4" 
+          poster="images/bld4.png" 
           muted 
           loop 
           playsinline 
@@ -237,7 +544,7 @@
       <div class="about-grid">
         <div class="about-image-card">
           <!-- Replace URL with a real school campus photo -->
-          <img src="./images/stu.png" alt="Tulip Spring School Students" width="1870" height="841" loading="lazy" decoding="async">
+          <img src="images/stu.png" alt="Tulip Spring School Students"/>
           <div class="about-experience-badge">
             <strong>15+</strong>
             <span>Years of Quality Education</span>
@@ -259,7 +566,7 @@
             <div class="value-item"><span>✦</span> Global Perspective</div>
           </div>
           <div style="margin-top: 32px;">
-            <a href="./discover.html" class="btn btn-red" style="padding: 12px 36px; border-radius: 30px;">
+            <a href="discover.html" class="btn btn-red" style="padding: 12px 36px; border-radius: 30px;">
               Discover Life at Tulip Spring →
             </a>
           </div>
@@ -277,7 +584,7 @@
       <div class="principal-image-wrap">
         <div class="principal-photo-frame">
           <!-- Replace 'images/principal.jpg' with your actual photo -->
-          <img src="./images/principal.jpg" alt="Principal of Tulip Spring Schools" class="principal-img" width="1254" height="1254" loading="lazy" decoding="async">
+          <img src="images/principal.jpg" alt="Principal of Tulip Spring Schools" class="principal-img">
               
           
           <div class="principal-badge-floating">
@@ -452,25 +759,25 @@
       <div class="steps-grid">
         <div class="step-card">
           <div class="step-number">1</div>
-          <h3>Enquiry</h3>
+          <h4>Enquiry</h4>
           <p>Fill out our quick online admission form or give our front desk a call.</p>
         </div>
         
         <div class="step-card">
           <div class="step-number">2</div>
-          <h3>Campus Tour</h3>
+          <h4>Campus Tour</h4>
           <p>Book a visit to experience our classes, meet head of schools and teachers.</p>
         </div>
         
         <div class="step-card">
           <div class="step-number">3</div>
-          <h3>Assessment</h3>
+          <h4>Assessment</h4>
           <p>Friendly placement evaluation to understand your child's learning stage.</p>
         </div>
         
         <div class="step-card">
           <div class="step-number">4</div>
-          <h3>Welcome!</h3>
+          <h4>Welcome!</h4>
           <p>Complete documentation, pick up uniforms, and begin the journey!</p>
         </div>
       </div>
@@ -486,7 +793,7 @@
     <div class="age-guide-container">
         <div class="section-header text-center">
             <span class="sub-badge">ADMISSION STANDARDS</span>
-            <h2 class="section-title">Age &amp; Class Placement Guide</h2>
+            <h2 class="section-title">Age & Class Placement Guide</h2>
             <p class="section-subtitle">
                 Advisable entry age requirements for standard placement at Tulip Spring Schools
             </p>
@@ -716,19 +1023,19 @@
           <div class="form-row">
             <div class="form-group">
               <label for="parentName">Parent/Guardian Name *</label>
-              <input type="text" id="parentName" name="parentName" placeholder="e.g. Mr. Adebayo" autocomplete="name" maxlength="80" required>
+              <input type="text" id="parentName" name="parentName" placeholder="e.g. Mr. Adebayo" autocomplete="name" maxlength="80" required/>
               <small class="field-error" id="parentNameError" role="alert"></small>
             </div>
             <div class="form-group">
               <label for="phoneNumber">Phone Number *</label>
-              <input type="tel" id="phoneNumber" name="phoneNumber" placeholder="+234..." autocomplete="tel" inputmode="tel" maxlength="16" required>
+              <input type="tel" id="phoneNumber" name="phoneNumber" placeholder="+234..." autocomplete="tel" inputmode="tel" maxlength="16" required/>
               <small class="field-error" id="phoneNumberError" role="alert"></small>
             </div>
           </div>
 
           <div class="form-group">
             <label for="parentEmail">Email Address</label>
-            <input type="email" id="parentEmail" name="parentEmail" placeholder="name@email.com" autocomplete="email" maxlength="120">
+            <input type="email" id="parentEmail" name="parentEmail" placeholder="name@email.com" autocomplete="email" maxlength="120"/>
             <small class="field-error" id="parentEmailError" role="alert"></small>
           </div>
 
@@ -771,7 +1078,7 @@
           <!-- Spam trap: hidden from real users, bots tend to fill it -->
           <div class="hp-field" aria-hidden="true">
             <label for="website">Leave this field empty</label>
-            <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+            <input type="text" id="website" name="website" tabindex="-1" autocomplete="off"/>
           </div>
 
           <button type="submit" class="btn btn-red" id="enquirySubmit" style="width:100%;">Submit Admission Enquiry &rarr;</button>
@@ -798,7 +1105,6 @@
             <li><a href="#uniform">Uniform Specs</a></li>
             <li><a href="#tour">Campus Tour</a></li>
             <li><a href="#admissions">Admissions</a></li>
-            <li><a href="access.html">Session Bill & Payment</a></li>
           </ul>
         </div>
 
@@ -816,7 +1122,7 @@
           <h4>Connect</h4>
           <div class="footer-social-col">
             <!-- Facebook -->
-            <a href="https://web.facebook.com/tulipspringschools/?_rdc=1&amp;_rdr#" target="_blank" rel="noopener noreferrer" class="footer-social-btn" aria-label="Facebook">
+            <a href="https://web.facebook.com/tulipspringschools/?_rdc=1&_rdr#" target="_blank" rel="noopener noreferrer" class="footer-social-btn" aria-label="Facebook">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
                 <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
               </svg>
@@ -837,7 +1143,7 @@
             </a>
 
             <!-- Instagram -->
-            <a href="https://www.instagram.com/tulipspringsmontessori?utm_source=ig_web_button_share_sheet&amp;dlrf=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" class="footer-social-btn" aria-label="Instagram">
+            <a href="https://www.instagram.com/tulipspringsmontessori?utm_source=ig_web_button_share_sheet&dlrf=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" class="footer-social-btn" aria-label="Instagram">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
                 <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
               </svg>
@@ -850,22 +1156,22 @@
         <p>&copy; <span id="copyrightYear">2026</span> Tulip Spring Schools. All rights reserved.</p>
         <div class="text-center">Excellence Future Leaders.</div>
         <!-- DEVELOPER SIGNATURE: replace "Your Name" and the href="#" with your name and portfolio link -->
-        <p class="dev-credit">Designed &amp; developed by <a href="#" target="_blank" rel="noopener noreferrer" aria-label="Visit the developer's portfolio"><span>:-DAN TECH</span> </a>Nwachukwu Daniel Uchechukwu</p>
+        <p class="dev-credit">Designed &amp; developed by <a href="#" target="_blank" rel="noopener noreferrer" aria-label="Visit the developer's portfolio"><span>:-DAN TECH</span></a><br>Nwachukwu Daniel Uchechukwu</p>
       </div>
     </div>
   </footer>
 
   <!-- ===== FLOATING BUTTONS ===== -->
   <a href="https://wa.me/2347026862713?text=Hello%2C%20I%20would%20like%20to%20enquire%20about%20admissions%20at%20Tulip%20Spring%20Schools" 
-     class="whatsapp-float" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">💬</a>
+     class="whatsapp-float" target="_blank" aria-label="Chat on WhatsApp">💬</a>
 
-  <button type="button" class="back-to-top" id="backToTop" aria-label="Back to Top">↑</button>
+  <button class="back-to-top" id="backToTop" aria-label="Back to Top">↑</button>
 
   <!-- ===== COMPLETE MASTER SCRIPT (Hero Zoom Restart Fixed) ===== -->
   <!-- ===== SMART FLOATING SOCIAL BAR ===== -->
   <div class="social-float-bar" id="socialFloatBar">
     <!-- Facebook -->
-    <a href="https://web.facebook.com/tulipspringschools/?_rdc=1&amp;_rdr#" target="_blank" rel="noopener noreferrer" class="social-icon-btn" aria-label="Facebook">
+    <a href="https://web.facebook.com/tulipspringschools/?_rdc=1&_rdr#" target="_blank" rel="noopener noreferrer" class="social-icon-btn" aria-label="Facebook">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
         <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
       </svg>
@@ -886,7 +1192,7 @@
     </a>
 
     <!-- Instagram -->
-    <a href="https://www.instagram.com/tulipspringsmontessori?utm_source=ig_web_button_share_sheet&amp;dlrf=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" class="social-icon-btn" aria-label="Instagram">
+    <a href="https://www.instagram.com/tulipspringsmontessori?utm_source=ig_web_button_share_sheet&dlrf=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" class="social-icon-btn" aria-label="Instagram">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
         <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
       </svg>
@@ -896,11 +1202,9 @@
 
   <!-- ===== VIRTUAL TOUR VIDEO: autoplay, sound toggle, fullscreen with native controls ===== -->
 
-  <!-- ===== FIREBASE: saves enquiries to the school database ===== -->
+  <!-- ===== FIREBASE FEATURES: use the single instances created in <head> ===== -->
 
   <!-- Live Academic Session Sync -->
-  <!-- Mobile: swipe left/right on the hero to change slides (re-uses the existing arrow buttons) -->
-  <!-- ===== SMART NAV ACTIVE STATE (synced with discover.html) ===== -->
-<script src="script/script1.js" defer></script>
+  <script src="script/script1.js"></script>
 </body>
 </html>

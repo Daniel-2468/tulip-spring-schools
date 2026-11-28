@@ -1,13 +1,28 @@
-/* Extracted from portal.html — embedded application logic. */
-
-  (async function () {
-    const { initializeApp } = await import("https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js");
-    const { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, sendPasswordResetEmail, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence, browserSessionPersistence } = await import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js");
-    const { getFirestore, doc, setDoc, collection, query, where, orderBy, onSnapshot, writeBatch, serverTimestamp } = await import("https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js");
-        
-        
-        
-        document.documentElement.classList.add("auth-checking");
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+        import { 
+            getAuth, 
+            signInWithEmailAndPassword, 
+            createUserWithEmailAndPassword, 
+            updateProfile, 
+            sendPasswordResetEmail, 
+            signOut, 
+            onAuthStateChanged,
+            setPersistence,
+            browserLocalPersistence,
+            browserSessionPersistence
+        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+        import { 
+            getFirestore, 
+            doc, 
+            setDoc, 
+            collection, 
+            query, 
+            where, 
+            orderBy, 
+            onSnapshot, 
+            writeBatch, 
+            serverTimestamp 
+        } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
         // Firebase Configuration
         const firebaseConfig = {
             apiKey: "AIzaSyAi_YiOBj0KJmguH0LY3aeazUNvaR7y_zY",
@@ -19,122 +34,9 @@
         };
         const PRIMARY_ADMIN_UID = "wrx6UOESGYfcp0oXsKywerliL4g2";
         const BANK_ACCOUNTS = { Primary: "0824924043", College: "1818656683" };
-        // Single neutral message for every authentication failure. Firebase codes,
-        // raw messages and exception details are never exposed to the UI or console.
-        const AUTH_FAILURE_MESSAGE = "Authentication failed. Please check your connection and try again.";
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
-        // ---------- Safe DOM rendering (static templates + text/attribute values only) ----------
-        const SAFE_URL_PROTOCOLS = ["http:", "https:", "mailto:", "tel:"];
-        function safeUrl(value) {
-            const v = String(value == null ? "" : value).trim();
-            if (!v) return "#";
-            if (/^data:image\/(?:jpeg|png|gif);base64,[A-Za-z0-9+/=]+$/i.test(v)) return v;
-            try {
-                const parsed = new URL(v, window.location.href);
-                if (SAFE_URL_PROTOCOLS.includes(parsed.protocol)) return v;
-            } catch (_) { /* fall through */ }
-            return "#";
-        }
-        function html(strings, ...values) {
-            const tokens = values.map((_, i) => "\uE000" + i + "\uE001");
-            const markup = strings.reduce((out, part, i) => out + part + (i < tokens.length ? tokens[i] : ""), "");
-            const template = document.createElement("template");
-            template.innerHTML = markup; // STATIC markup + opaque tokens only; never dynamic data
-            const tokenRe = /\uE000(\d+)\uE001/g;
-            const attrValue = v => (v instanceof Node ? (v.textContent || "") : String(v == null ? "" : v));
-            template.content.querySelectorAll("*").forEach(node => {
-                Array.from(node.attributes).forEach(attr => {
-                    if (attr.value.indexOf("\uE000") === -1) return;
-                    const replaced = attr.value.replace(tokenRe, (_, i) => attrValue(values[Number(i)]));
-                    node.setAttribute(attr.name, /^(href|src|action|formaction|xlink:href|data|poster)$/i.test(attr.name) ? safeUrl(replaced) : replaced);
-                });
-            });
-            const walker = document.createTreeWalker(template.content, NodeFilter.SHOW_TEXT);
-            const textNodes = [];
-            while (walker.nextNode()) textNodes.push(walker.currentNode);
-            textNodes.forEach(node => {
-                const value = node.nodeValue;
-                if (value.indexOf("\uE000") === -1) return;
-                const frag = document.createDocumentFragment();
-                const pieces = value.split(tokenRe);
-                for (let i = 0; i < pieces.length; i += 2) {
-                    if (pieces[i]) frag.appendChild(document.createTextNode(pieces[i]));
-                    if (i + 1 < pieces.length) {
-                        const v = values[Number(pieces[i + 1])];
-                        if (v instanceof Node) frag.appendChild(v);
-                        else frag.appendChild(document.createTextNode(v == null ? "" : String(v)));
-                    }
-                }
-                node.parentNode.replaceChild(frag, node);
-            });
-            return template.content;
-        }
-        function render(target, strings, ...values) { target.replaceChildren(html(strings, ...values)); }
-        function friendlyWriteError(error) {
-            const code = (error && error.code) || "";
-            if (code === "permission-denied") return "We could not save your change. Please sign out, sign in again and retry.";
-            if (code === "unavailable" || code === "deadline-exceeded" || code === "network-request-failed") return "Your network dropped. Please try again on a better connection.";
-            if (code === "resource-exhausted") return "The school system is busy right now. Please try again later.";
-            if (code === "invalid-argument") return "Your files are too large to save. Please use smaller images.";
-            return "Something went wrong and nothing was submitted. Please try again.";
-        }
-        function setBusyLabel(button, busy, label) {
-            if (!button) return;
-            button.disabled = busy;
-            button.replaceChildren();
-            if (busy) {
-                const spinner = document.createElement("span");
-                spinner.className = "spinner-border spinner-border-sm me-2";
-                button.appendChild(spinner);
-                button.appendChild(document.createTextNode(label));
-            } else {
-                button.textContent = label;
-            }
-        }
-        function getRecaptchaToken(action) {
-            return new Promise((resolve) => {
-                let settled = false;
-                const finish = (token) => {
-                    if (settled) return;
-                    settled = true;
-                    resolve(token || "");
-                };
-                try {
-                    if (!window.grecaptcha || typeof window.grecaptcha.ready !== "function" || typeof window.grecaptcha.execute !== "function") {
-                        finish("");
-                        return;
-                    }
-                    const timeoutId = setTimeout(() => {
-                        console.warn("reCAPTCHA timed out; continuing without token.");
-                        finish("");
-                    }, 4000);
-                    window.grecaptcha.ready(() => {
-                        window.grecaptcha.execute("6LcU0zMuAAAAAJoxXyVZ5e5kNWQi3y99oARzkba8", { action })
-                            .then((token) => {
-                                clearTimeout(timeoutId);
-                                finish(token);
-                            })
-                            .catch((err) => {
-                                clearTimeout(timeoutId);
-                                console.warn("reCAPTCHA execute failed; continuing without token.", err);
-                                finish("");
-                            });
-                    });
-                } catch (err) {
-                    console.warn("reCAPTCHA unavailable; continuing without token.", err);
-                    finish("");
-                }
-            });
-        }
-        function setButtonIcon(button, iconClass, label) {
-            button.replaceChildren();
-            const icon = document.createElement("i");
-            icon.className = iconClass + " me-1";
-            button.appendChild(icon);
-            button.appendChild(document.createTextNode(label));
-        }
         let unsubscribeBalances = null;
         let liveFees = {};
         // =========================================================================
@@ -283,10 +185,10 @@
             if (term === "2nd Term" || term === "3rd Term") {
                 statusReturningRadio.checked = true;
                 statusNewRadio.disabled = true;
-                render(termStatusNotice, `<i class="bi bi-info-circle me-1 text-primary"></i> <strong>${term}</strong> covers core operational fees (Tuition, Maintenance, and School Events).`);
+                termStatusNotice.innerHTML = `<i class="bi bi-info-circle me-1 text-primary"></i> <strong>${term}</strong> covers core operational fees (Tuition, Maintenance, and School Events).`;
             } else {
                 statusNewRadio.disabled = false;
-                render(termStatusNotice, `<i class="bi bi-info-circle me-1"></i> New Entry includes starter packs (Uniforms & P.E. wears).`);
+                termStatusNotice.innerHTML = `<i class="bi bi-info-circle me-1"></i> New Entry includes starter packs (Uniforms & P.E. wears).`;
             }
             evaluateBreakdownReadiness();
         }
@@ -333,35 +235,36 @@
             const accNumber = BANK_ACCOUNTS[data.accountType];
             if (isPrimary) {
                 accountNoticeEl.className = "bill-account-alert bg-primary-subtle text-primary-emphasis border border-primary-subtle";
-                render(accountNoticeEl, `
+                accountNoticeEl.innerHTML = `
                     <div class="d-flex align-items-center gap-2">
                         <i class="bi bi-info-circle-fill fs-5"></i>
                         <div>
-                            <strong>Designated Bank Account:</strong> Payments for <em>${data.displayName}</em> must strictly be made into 
+                            <strong>Designated Bank Account:</strong> Payments for <em>${escapeHtml(data.displayName)}</em> must strictly be made into 
                             <strong>Access Bank - Tulip Spring School (Account No: ${accNumber})</strong>.
                         </div>
                     </div>
-                `);
+                `;
             } else {
                 accountNoticeEl.className = "bill-account-alert bg-warning-subtle text-warning-emphasis border border-warning-subtle";
-                render(accountNoticeEl, `
+                accountNoticeEl.innerHTML = `
                     <div class="d-flex align-items-center gap-2">
                         <i class="bi bi-shield-lock-fill fs-5"></i>
                         <div>
-                            <strong>Designated Bank Account:</strong> Payments for <em>${data.displayName}</em> must strictly be made into 
+                            <strong>Designated Bank Account:</strong> Payments for <em>${escapeHtml(data.displayName)}</em> must strictly be made into 
                             <strong>Access Bank - Tulip Spring School (College Account No: ${accNumber})</strong>.
                         </div>
                     </div>
-                `);
+                `;
             }
             // Generate Line Items
             const tbody = document.getElementById("modalBillItemsTbody");
-            const billRows = [];
+            tbody.innerHTML = "";
+            let html = "";
             let totalPayable = 0;
             if (termKey === "1st Term") {
                 if (statusKey === "New Entry") {
                     // 1st Term New Entry
-                    billRows.push(html`
+                    html += `
                         <tr>
                             <td>1</td>
                             <td class="fw-semibold">Tuition Fee</td>
@@ -414,13 +317,13 @@
                             <td><span class="badge bg-info-subtle text-info-emphasis border">New Intake Starter Pack</span></td>
                             <td class="text-end fw-bold">₦${data.peWear.toLocaleString()}</td>
                         </tr>
-                    `);
+                    `;
                     totalPayable = data.newTotal1st;
                     document.getElementById("modalTotalLabel").textContent = "NEW ENTRY GRAND TOTAL PAYABLE";
                     document.getElementById("modalTotalSubtext").textContent = "Includes all mandatory tuition, annual books, educational supplies, and new uniforms starter pack";
                 } else {
                     // 1st Term Returning Student
-                    billRows.push(html`
+                    html += `
                         <tr>
                             <td>1</td>
                             <td class="fw-semibold">Tuition Fee</td>
@@ -457,14 +360,14 @@
                             <td><span class="badge bg-light text-secondary border">Term Levy</span></td>
                             <td class="text-end fw-bold">₦${data.event.toLocaleString()}</td>
                         </tr>
-                    `);
+                    `;
                     totalPayable = data.returningSubtotal1st;
                     document.getElementById("modalTotalLabel").textContent = "RETURNING STUDENT 1ST TERM TOTAL";
                     document.getElementById("modalTotalSubtext").textContent = "Uniforms excluded for returning students. Replacement uniforms may be requested at the bursary.";
                 }
             } else {
                 // 2nd Term or 3rd Term
-                billRows.push(html`
+                html += `
                     <tr>
                         <td>1</td>
                         <td class="fw-semibold">Tuition Fee</td>
@@ -483,12 +386,12 @@
                         <td><span class="badge bg-light text-secondary border">Term Levy</span></td>
                         <td class="text-end fw-bold">₦${data.event.toLocaleString()}</td>
                     </tr>
-                `);
+                `;
                 totalPayable = data.term23Total;
                 document.getElementById("modalTotalLabel").textContent = `${termKey.toUpperCase()} TOTAL PAYABLE`;
                 document.getElementById("modalTotalSubtext").textContent = `Standard operational tuition and term activities bill for ${termKey}`;
             }
-            tbody.replaceChildren(...billRows);
+            tbody.innerHTML = html;
             currentCalculatedTotal = totalPayable;
             document.getElementById("modalTotalAmount").textContent = `₦${totalPayable.toLocaleString()}`;
             billBreakdownModal.show();
@@ -532,7 +435,7 @@
                 cardCollegeAccount.classList.add("dimmed");
                 badgeCollegeActive.classList.add("d-none");
                 bankRoutingStatus.className = "badge bg-primary text-white small";
-                render(bankRoutingStatus, `<i class="bi bi-check-circle me-1"></i> Active for ${className} (Primary Account)`);
+                bankRoutingStatus.innerHTML = `<i class="bi bi-check-circle me-1"></i> Active for ${className} (Primary Account)`;
             } else if (accountType === "College") {
                 cardCollegeAccount.classList.add("active-highlight");
                 cardCollegeAccount.classList.remove("dimmed");
@@ -541,7 +444,7 @@
                 cardPrimaryAccount.classList.add("dimmed");
                 badgePrimaryActive.classList.add("d-none");
                 bankRoutingStatus.className = "badge bg-warning text-dark small";
-                render(bankRoutingStatus, `<i class="bi bi-check-circle me-1"></i> Active for ${className} (College Account)`);
+                bankRoutingStatus.innerHTML = `<i class="bi bi-check-circle me-1"></i> Active for ${className} (College Account)`;
             } else {
                 cardPrimaryAccount.classList.remove("active-highlight", "dimmed");
                 cardCollegeAccount.classList.remove("active-highlight", "dimmed");
@@ -557,10 +460,10 @@
                 try {
                     await navigator.clipboard.writeText(accountNum);
                     buttonEl.classList.add("copied");
-                    render(buttonEl, `<i class="bi bi-check2 me-1"></i> Copied!`);
+                    buttonEl.innerHTML = `<i class="bi bi-check2 me-1"></i> Copied!`;
                     setTimeout(() => {
                         buttonEl.classList.remove("copied");
-                        render(buttonEl, `<i class="bi bi-copy me-1"></i> Copy`);
+                        buttonEl.innerHTML = `<i class="bi bi-copy me-1"></i> Copy`;
                     }, 2500);
                 } catch (err) {
                     const tempInput = document.createElement("input");
@@ -570,10 +473,10 @@
                     document.execCommand("copy");
                     document.body.removeChild(tempInput);
                     buttonEl.classList.add("copied");
-                    render(buttonEl, `<i class="bi bi-check2 me-1"></i> Copied!`);
+                    buttonEl.innerHTML = `<i class="bi bi-check2 me-1"></i> Copied!`;
                     setTimeout(() => {
                         buttonEl.classList.remove("copied");
-                        render(buttonEl, `<i class="bi bi-copy me-1"></i> Copy`);
+                        buttonEl.innerHTML = `<i class="bi bi-copy me-1"></i> Copy`;
                     }, 2500);
                 }
             });
@@ -611,7 +514,7 @@
                 try { localStorage.setItem(SESSION_CACHE_KEY, value); } catch (e) { /* ignore */ }
             }
         }, (err) => {
-            console.warn("Active session sync failed", err && err.code ? err.code : "");
+            console.warn("Could not sync active session (showing last known value).");
         });
         // =========================================================================
         // AUTHENTICATION & SECURITY GUARD OBSERVER
@@ -626,52 +529,40 @@
                     try {
                         await signOut(auth);
                     } catch (e) {
-                        console.warn("Sign-out during ejection failed.");
+                        console.error("Sign-out during ejection failed.");
                     }
                     alert("Security Notice: Administrator accounts cannot access or submit data via the Parent Portal. You have been signed out. Redirecting to Admin Dashboard...");
                     window.location.replace("admin.html");
                     return;
                 }
                 // Regular Parent
-                document.documentElement.classList.remove("auth-checking");
                 authModal.hide();
                 guestPromptCard.style.display = "none";
                 parentDashboardArea.style.display = "block";
                 const displayName = user.displayName || user.email.split("@")[0];
                 document.getElementById("dashParentName").textContent = displayName;
                 document.getElementById("dashParentEmail").textContent = user.email;
-                render(authNavContainer, `
+                authNavContainer.innerHTML = `
                     <span class="text-white small me-3 d-none d-sm-inline">
-                        <i class="bi bi-person-circle me-1" style="color: var(--gold-light);"></i> ${displayName}
+                        <i class="bi bi-person-circle me-1" style="color: var(--gold-light);"></i> ${escapeHtml(displayName)}
                     </span>
                     <button class="btn btn-portal-signout" id="btnParentSignOut">Sign Out</button>
-                `);
+                `;
                 document.getElementById("btnParentSignOut").addEventListener("click", () => signOut(auth));
                 listenToParentPayments(user.uid);
                 listenToBalances(user.uid);
                 listenOptional(user.uid);
             } else {
-                let hasIntent = false;
-                try {
-                    hasIntent = sessionStorage.getItem("ts_portal_intent") === "1";
-                    if (hasIntent) sessionStorage.removeItem("ts_portal_intent");
-                } catch (e) { /* storage blocked: treat as a direct visit */ }
-                if (hasIntent) {
-                    document.documentElement.classList.remove("auth-checking");
-                } else {
-                    window.location.replace("access.html");
-                    return;
-                }
                 parentDashboardArea.style.display = "none";
                 guestPromptCard.style.display = "block";
                 if (unsubscribeBalances) { unsubscribeBalances(); unsubscribeBalances = null; }
                 stopOptional();
                 restoreGuestPromptCardUI();
-                render(authNavContainer, `
+                authNavContainer.innerHTML = `
                     <button class="btn btn-portal-gold" id="btnHeaderSignIn">
                         <i class="bi bi-person me-1"></i> Sign In / Register
                     </button>
-                `);
+                `;
                 document.getElementById("btnHeaderSignIn").addEventListener("click", () => {
                     clearAlerts();
                     resetAllEyeToggles();
@@ -684,7 +575,7 @@
             }
         });
         function restoreGuestPromptCardUI() {
-            render(guestPromptCard, `
+            guestPromptCard.innerHTML = `
                 <div class="mx-auto mb-3" style="width: 60px; height: 60px; border-radius: 50%; background: #FEF3C7; display: flex; align-items: center; justify-content: center;">
                     <i class="bi bi-person-lock text-warning fs-3"></i>
                 </div>
@@ -697,7 +588,7 @@
                         <i class="bi bi-box-arrow-in-right me-1"></i> Sign In / Create Account
                     </button>
                 </div>
-            `);
+            `;
             document.getElementById("btnOpenAuthModalCard").addEventListener("click", () => {
                 clearAlerts();
                 resetAllEyeToggles();
@@ -763,62 +654,91 @@
             });
         }
         // Sign In Form Submission
-        let signInBusy = false;
         formSignIn.addEventListener("submit", async (e) => {
             e.preventDefault();
-            if (signInBusy) return;
-            signInBusy = true;
             const email = document.getElementById("signInEmail").value.trim();
             const password = document.getElementById("signInPassword").value;
             const submitBtn = document.getElementById("btnSubmitSignIn");
-            submitBtn.disabled = true;
-            setBusyLabel(submitBtn, true, "Signing in...");
             try {
                 clearAlerts();
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Signing in...`;
                 await setPersistence(auth, chkRememberMe.checked ? browserLocalPersistence : browserSessionPersistence);
                 await signInWithEmailAndPassword(auth, email, password);
                 rememberEmail(email, chkRememberMe.checked);
             } catch (err) {
-                authAlert.textContent = AUTH_FAILURE_MESSAGE;
+                authAlert.textContent = formatAuthError();
                 authAlert.classList.remove("d-none");
             } finally {
-                signInBusy = false;
-                setBusyLabel(submitBtn, false, "Sign In to Portal");
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `Sign In to Portal`;
             }
         });
+        // Invisible reCAPTCHA v3: resolve a token without ever showing a challenge.
+        // Blocked, offline or slow library => empty token and submission continues.
+        const RECAPTCHA_SITE_KEY = '6LcU0zMuAAAAAJoxXyVZ5e5kNWQi3y99oARzkba8';
+        function getRecaptchaToken(action) {
+            return new Promise((resolve) => {
+                const recaptcha = window.grecaptcha;
+                if (!recaptcha || typeof recaptcha.ready !== 'function' ||
+                    typeof recaptcha.execute !== 'function') {
+                    resolve('');
+                    return;
+                }
+                let finished = false;
+                const timer = setTimeout(() => finish(''), 8000);
+                function finish(token) {
+                    if (finished) return;
+                    finished = true;
+                    clearTimeout(timer);
+                    resolve(token || '');
+                }
+                try {
+                    recaptcha.ready(() => {
+                        try {
+                            const result = recaptcha.execute(RECAPTCHA_SITE_KEY, { action });
+                            if (result && typeof result.then === 'function') {
+                                result.then(finish).catch(() => finish(''));
+                            } else {
+                                finish('');
+                            }
+                        } catch (err) {
+                            finish('');
+                        }
+                    });
+                } catch (err) {
+                    finish('');
+                }
+            });
+        }
         // Register Form Submission
-        let registerBusy = false;
         formRegister.addEventListener("submit", async (e) => {
             e.preventDefault();
-            if (registerBusy) return;
-            registerBusy = true;
             const fullName = document.getElementById("regFullName").value.trim();
             const phone = document.getElementById("regPhone").value.trim();
             const email = document.getElementById("regEmail").value.trim();
             const password = document.getElementById("regPassword").value;
             const confirmPassword = document.getElementById("regConfirmPassword").value;
             const submitBtn = document.getElementById("btnSubmitRegister");
-            submitBtn.disabled = true;
+            const registerLabelHtml = submitBtn.innerHTML;
             clearAlerts();
             if (password !== confirmPassword) {
                 authAlert.textContent = "Passwords do not match. Please verify and re-type.";
                 authAlert.classList.remove("d-none");
                 document.getElementById("regConfirmPassword").focus();
-                registerBusy = false;
-                submitBtn.disabled = false;
                 return;
             }
             if (password.length < 6) {
                 authAlert.textContent = "Password must be at least 6 characters long.";
                 authAlert.classList.remove("d-none");
                 document.getElementById("regPassword").focus();
-                registerBusy = false;
-                submitBtn.disabled = false;
                 return;
             }
-            setBusyLabel(submitBtn, true, "Creating account...");
             try {
-                const recaptchaToken = await getRecaptchaToken("parent_register");
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Creating Account...`;
+                // Silent v3 token, then the existing Firebase Auth + parent record flow.
+                const recaptchaToken = await getRecaptchaToken('parent_register');
                 const cred = await createUserWithEmailAndPassword(auth, email, password);
                 if (cred.user) {
                     await updateProfile(cred.user, { displayName: fullName });
@@ -827,10 +747,12 @@
                             fullName: fullName,
                             phone: phone,
                             email: email,
-                            createdAt: serverTimestamp()
+                            createdAt: serverTimestamp(),
+                            recaptchaToken: recaptchaToken,
+                            recaptchaAction: 'parent_register'
                         });
                     } catch (dbErr) {
-                        console.warn("Parent document save failed", dbErr && dbErr.code ? dbErr.code : "");
+                        console.warn("Could not save parent document.");
                     }
                 }
                 await signOut(auth);
@@ -839,17 +761,17 @@
                 document.getElementById("signInEmail").value = email;
                 document.getElementById("signInPassword").value = "";
                 document.getElementById("signInPassword").focus();
-                render(authSuccessAlert, `
+                authSuccessAlert.innerHTML = `
                     <i class="bi bi-check-circle-fill me-1"></i> 
                     Registration successful! Please sign in with your password to access your dashboard.
-                `);
+                `;
                 authSuccessAlert.classList.remove("d-none");
             } catch (err) {
-                authAlert.textContent = AUTH_FAILURE_MESSAGE;
+                authAlert.textContent = formatAuthError();
                 authAlert.classList.remove("d-none");
             } finally {
-                registerBusy = false;
-                setBusyLabel(submitBtn, false, "Register Account");
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = registerLabelHtml;
             }
         });
         // Password Reset
@@ -868,38 +790,27 @@
             switchToSignInTab();
         });
         let forgotCooldownTimer = null;
-        let forgotBusy = false;
         formForgot.addEventListener("submit", async (e) => {
             e.preventDefault();
-            if (forgotBusy) return;
-            forgotBusy = true;
             clearAlerts();
             const email = document.getElementById("forgotEmail").value.trim();
             const btn = document.getElementById("btnSubmitForgot");
-            btn.disabled = true;
             if (!email || !/^\S+@\S+\.\S+$/.test(email)) {
                 authAlert.textContent = "Please enter a valid email address.";
                 authAlert.classList.remove("d-none");
-                forgotBusy = false;
-                btn.disabled = false;
                 return;
             }
-            setBusyLabel(btn, true, "Sending...");
-            let sent = false;
+            btn.disabled = true;
+            btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Sending...`;
             try {
                 await sendPasswordResetEmail(auth, email);
-                sent = true;
             } catch (err) {
-                authAlert.textContent = AUTH_FAILURE_MESSAGE;
+                authAlert.textContent = "Authentication failed. Please check your connection and try again.";
                 authAlert.classList.remove("d-none");
-            } finally {
-                if (!sent) {
-                    forgotBusy = false;
-                    btn.disabled = false;
-                    btn.textContent = "Send Reset Link";
-                }
+                btn.disabled = false;
+                btn.textContent = "Send Reset Link";
+                return;
             }
-            if (!sent) return;
             authSuccessAlert.textContent = `If an account exists for ${email}, a reset link is on its way. Check your inbox and spam folder.`;
             authSuccessAlert.classList.remove("d-none");
             let left = 60;
@@ -909,7 +820,6 @@
                 left -= 1;
                 if (left <= 0) {
                     clearInterval(forgotCooldownTimer);
-                    forgotBusy = false;
                     btn.disabled = false;
                     btn.textContent = "Send Reset Link";
                 } else {
@@ -927,34 +837,34 @@
                 const tbody = document.getElementById("parentPaymentsTableBody");
                 document.getElementById("parentRecordCount").textContent = `${snapshot.docs.length} Records`;
                 if (snapshot.empty) {
-                    render(tbody, `<tr><td colspan="9" class="text-center py-4 text-muted">You have not submitted any fee payments yet.</td></tr>`);
+                    tbody.innerHTML = `<tr><td colspan="9" class="text-center py-4 text-muted">You have not submitted any fee payments yet.</td></tr>`;
                     return;
                 }
                 const when = d => { const c = d.data().createdAt; return c ? (c.toMillis ? c.toMillis() : +new Date(c)) : Number.MAX_SAFE_INTEGER; };
-                tbody.replaceChildren(...snapshot.docs.slice().sort((a, b) => when(b) - when(a)).map(doc => {
+                tbody.innerHTML = snapshot.docs.slice().sort((a, b) => when(b) - when(a)).map(doc => {
                     const data = doc.data();
                     const dateStr = data.createdAt ? new Date(data.createdAt.toDate ? data.createdAt.toDate() : data.createdAt).toLocaleDateString() : "N/A";
                     const status = data.status || "pending";
                     const badgeClass = status === "approved" ? "badge-approved" : (status === "rejected" ? "badge-rejected" : "badge-pending");
-                    return html`
+                    return `
                         <tr>
                             <td class="small text-muted">${dateStr}</td>
-                            <td class="fw-bold text-dark">${data.childName || "N/A"}</td>
-                            <td><span class="badge bg-light text-dark border">${data.classInterest || "N/A"}</span></td>
-                            <td><span class="badge bg-secondary">${data.accountType || "Primary"}</span></td>
-                            <td class="small">${data.term || (data.chargeId ? "Additional charge" : "—")}</td>
-                            <td class="small">${data.session || "—"}</td>
-                            <td class="small">${data.studentType || "—"}</td>
-                            <td><span class="status-badge ${badgeClass} text-uppercase">${status}</span></td>
-                            <td class="small text-muted">${data.notes || "Under bursary review"}</td>
+                            <td class="fw-bold text-dark">${escapeHtml(data.childName || "N/A")}</td>
+                            <td><span class="badge bg-light text-dark border">${escapeHtml(data.classInterest || "N/A")}</span></td>
+                            <td><span class="badge bg-secondary">${escapeHtml(data.accountType || "Primary")}</span></td>
+                            <td class="small">${escapeHtml(data.term || (data.chargeId ? "Additional charge" : "—"))}</td>
+                            <td class="small">${escapeHtml(data.session || "—")}</td>
+                            <td class="small">${escapeHtml(data.studentType || "—")}</td>
+                            <td><span class="status-badge ${badgeClass} text-uppercase">${escapeHtml(status)}</span></td>
+                            <td class="small text-muted">${escapeHtml(data.notes || "Under bursary review")}</td>
                         </tr>
                     `;
-                }));
+                }).join("");
             }, (err) => {
-                console.warn("Personal ledger read failed", err && err.code ? err.code : "");
+                console.error("Error reading personal ledger.");
                 const tbody = document.getElementById("parentPaymentsTableBody");
                 const needsIndex = err.code === "failed-precondition";
-                render(tbody, `<tr><td colspan="9" class="text-center py-4 text-muted">${needsIndex ? "Your ledger is being prepared. Please try again shortly." : "We could not load your payment history right now. Please refresh the page."}</td></tr>`);
+                tbody.innerHTML = `<tr><td colspan="9" class="text-center py-4 text-muted">${needsIndex ? "Your ledger is being prepared. Please try again shortly." : "We could not load your payment history right now. Please refresh the page."}</td></tr>`;
             });
         }
         // ---------------------------------------------------------------------
@@ -966,7 +876,7 @@
         onSnapshot(query(collection(db, "feeSchedules"), where("status", "==", "published")), (snap) => {
             liveFees = {};
             snap.docs.forEach(d => { liveFees[d.id] = d.data(); });
-        }, (err) => console.warn("Fee schedule sync failed", err && err.code ? err.code : ""));
+        }, (err) => console.warn("Using built-in fees."));
         function liveSchedule(classKey, t) {
             const slug = FEE_SLUG[classKey];
             if (!slug || !activeSession) return null;
@@ -1012,27 +922,27 @@
             const when = ts => ts && ts.toDate ? ts.toDate().toLocaleString() : "N/A";
             unsubscribeBalances = onSnapshot(query(collection(db, "paymentBalanceNotifications"), where("userId", "==", uid)), (snap) => {
                 const rows = snap.docs.map(d => d.data()).sort((a, b) => ((b.updatedAt && b.updatedAt.toMillis && b.updatedAt.toMillis()) || 0) - ((a.updatedAt && a.updatedAt.toMillis && a.updatedAt.toMillis()) || 0));
-                area.replaceChildren(...rows.map(b => {
+                area.innerHTML = rows.map(b => {
                     const active = (b.status === "pending" || b.status === "partial") && Number(b.remainingAmount) > 0;
                     if (active) {
-                        return html`<div class="bal-card" role="status">
+                        return `<div class="bal-card" role="status">
                             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
                                 <span class="bal-pill"><span class="bal-dot"></span>${b.status === "partial" ? "PARTIALLY PAID" : "PENDING"}</span>
-                                <span class="small text-muted">${b.childName || ""}${b.term ? " · " + b.term : ""}${b.session ? " · " + b.session : ""}</span>
+                                <span class="small text-muted">${escapeHtml(b.childName || "")}${b.term ? " · " + escapeHtml(b.term) : ""}${b.session ? " · " + escapeHtml(b.session) : ""}</span>
                             </div>
                             <div class="small text-muted">Outstanding Balance</div>
                             <div class="bal-amount">${naira(b.remainingAmount)}</div>
                             <div class="small text-muted mt-1">Actual bill ${naira(b.originalAmount)} · Paid so far ${naira(b.paidAmount)}</div>
-                            ${b.message ? html`<div class="mt-3"><div class="small fw-bold">Message from Administration:</div><div class="fst-italic">“${b.message}”</div></div>` : null}
+                            ${b.message ? `<div class="mt-3"><div class="small fw-bold">Message from Administration:</div><div class="fst-italic">“${escapeHtml(b.message)}”</div></div>` : ""}
                             <div class="small text-muted mt-3">Date Sent: ${when(b.lastSentAt || b.createdAt)}</div>
                         </div>`;
                     }
                     if (b.status === "paid") {
-                        return html`<div class="bal-card settled small"><strong class="text-success">PAID</strong> · ${b.childName || ""} ${b.term ? "· " + b.term : ""} — your outstanding balance has been settled. Thank you.</div>`;
+                        return `<div class="bal-card settled small"><strong class="text-success">PAID</strong> · ${escapeHtml(b.childName || "")} ${b.term ? "· " + escapeHtml(b.term) : ""} — your outstanding balance has been settled. Thank you.</div>`;
                     }
-                    return null;
-                }).filter(Boolean));
-            }, (err) => { console.warn("Balance notices failed", err && err.code ? err.code : ""); area.replaceChildren(); });
+                    return "";
+                }).join("");
+            }, (err) => { console.error("Balance notices error."); area.innerHTML = ""; });
         }
         // Remember Me
         const REMEMBER_EMAIL_KEY = "ts_remember_email";
@@ -1085,11 +995,11 @@
             const isPrimary = m.accountType === "Primary";
             payRouteNotice.className = "bill-account-alert border mb-2 " +
                 (isPrimary ? "bg-primary-subtle text-primary-emphasis border-primary-subtle" : "bg-warning-subtle text-warning-emphasis border-warning-subtle");
-            render(payRouteNotice, `
+            payRouteNotice.innerHTML = `
                 <div class="small">
                     <strong>Pay into the ${isPrimary ? "Primary" : "College"} Account:</strong>
                     Access Bank - Tulip Spring School (<strong>${BANK_ACCOUNTS[m.accountType]}</strong>)
-                </div>`);
+                </div>`;
         }
         payClass.addEventListener("change", () => {
             const m = FEE_BREAKDOWN_MATRIX[payClass.value];
@@ -1123,15 +1033,15 @@
             const fee = expectedFee();
             if (fee === null) { payFeeHint.className = "alert py-2 small mb-2 d-none"; return; }
             const first = payTerm.value === "1st Term", paid = Number(payAmount.value);
-            const hintParts = [html`Fee for ${payTerm.value}${first ? " (" + payStudentType.value + ")" : ""}, session ${activeSession || ""}: <strong>₦${fee.toLocaleString()}</strong>`];
+            let html = `Fee for ${payTerm.value}${first ? " (" + payStudentType.value + ")" : ""}, session ${activeSession || ""}: <strong>₦${fee.toLocaleString()}</strong>`;
             let cls = "alert-light border";
             if (Number.isFinite(paid) && paid > 0) {
-                if (paid < fee) { cls = "alert-warning"; hintParts.push(html`<br>You are paying <strong>₦${(fee - paid).toLocaleString()}</strong> less than the full fee. The school will record the balance.`); }
-                else if (paid === fee) { cls = "alert-success"; hintParts.push(html`<br>This matches the full fee.`); }
-                else { hintParts.push(html`<br>This is more than the listed fee. Please double-check the amount.`); }
+                if (paid < fee) { cls = "alert-warning"; html += `<br>You are paying <strong>₦${(fee - paid).toLocaleString()}</strong> less than the full fee. The school will record the balance.`; }
+                else if (paid === fee) { cls = "alert-success"; html += `<br>This matches the full fee.`; }
+                else { html += `<br>This is more than the listed fee. Please double-check the amount.`; }
             }
             payFeeHint.className = "alert py-2 small mb-2 " + cls;
-            payFeeHint.replaceChildren(...hintParts);
+            payFeeHint.innerHTML = html;
         }
         payTerm.addEventListener("change", () => { updateTermUI(); updateFeeHint(); });
         payStudentType.addEventListener("change", updateFeeHint);
@@ -1209,11 +1119,6 @@
         }
         function friendlyPayError(err) {
             const code = err && err.code ? err.code : "";
-            // Locally generated validation errors are mapped to fixed, safe copy —
-            // their original message is never shown or logged.
-            const localMessage = String((err && err.message) || "");
-            if (/JPG or PNG|must be a photo/i.test(localMessage)) return "Please choose a JPG or PNG image for the passport and receipt.";
-            if (/too large/i.test(localMessage)) return "One of your images is too large even after shrinking. Please choose a smaller file.";
             if (code === "permission-denied") return "We could not save your submission. Please sign out, sign in again and retry.";
             if (code === "resource-exhausted") return "The school system is busy right now. Please try again later.";
             if (code === "invalid-argument") return "Your files are too large to save. Please use smaller images (limit 1 MB each).";
@@ -1223,18 +1128,10 @@
         formPayment.addEventListener("submit", async (e) => {
             e.preventDefault();
             if (paySubmitting) return;
-            paySubmitting = true;
-            btnSubmitPayment.disabled = true;
             clearPayAlert();
-            const resetPayButton = () => {
-                paySubmitting = false;
-                btnSubmitPayment.disabled = false;
-                setButtonIcon(btnSubmitPayment, "bi bi-cloud-arrow-up", "Submit for Verification");
-            };
-            const failPay = (message) => { showPayAlert("danger", message); resetPayButton(); };
             const user = auth.currentUser;
             if (!user || user.uid === PRIMARY_ADMIN_UID) {
-                failPay("Please sign in with your parent account to submit a payment.");
+                showPayAlert("danger", "Please sign in with your parent account to submit a payment.");
                 return;
             }
             const childName = payChildName.value.trim().replace(/\s+/g, " ");
@@ -1248,16 +1145,18 @@
             const chargeId = payFor.value !== "fees" ? payFor.value : null;
             const term = chargeId ? null : payTerm.value;
             const studentType = chargeId ? null : (term === "1st Term" ? payStudentType.value : "Not applicable");
-            if (childName.length < 3) return failPay("Please enter your child's full name.");
-            if (!matrix) return failPay("Please select your child's class level.");
-            if (!chargeId && !["1st Term", "2nd Term", "3rd Term"].includes(term)) return failPay("Please select the term you are paying for.");
-            if (!chargeId && (!["Returning Student", "New Entry", "Not applicable"].includes(studentType) || (term === "1st Term" && !studentType))) return failPay("Please choose Returning Student or New Entry.");
-            if (!Number.isFinite(amountPaid) || amountPaid <= 0 || amountPaid > 100000000) return failPay("Please enter the amount you paid.");
-            if (!paymentDate || paymentDate > todayLocalISO()) return failPay("Please choose the date you made the payment (not a future date).");
-            if (bankReference.length < 3) return failPay("Please enter the bank reference or the depositor's name.");
-            if (!passportFile) return failPay("Please add your child's passport photograph.");
-            if (!receiptFile) return failPay("Please add your payment receipt.");
-            setBusyLabel(btnSubmitPayment, true, "Submitting...");
+            if (childName.length < 3) return showPayAlert("danger", "Please enter your child's full name.");
+            if (!matrix) return showPayAlert("danger", "Please select your child's class level.");
+            if (!chargeId && !["1st Term", "2nd Term", "3rd Term"].includes(term)) return showPayAlert("danger", "Please select the term you are paying for.");
+            if (!chargeId && (!["Returning Student", "New Entry", "Not applicable"].includes(studentType) || (term === "1st Term" && !studentType))) return showPayAlert("danger", "Please choose Returning Student or New Entry.");
+            if (!Number.isFinite(amountPaid) || amountPaid <= 0 || amountPaid > 100000000) return showPayAlert("danger", "Please enter the amount you paid.");
+            if (!paymentDate || paymentDate > todayLocalISO()) return showPayAlert("danger", "Please choose the date you made the payment (not a future date).");
+            if (bankReference.length < 3) return showPayAlert("danger", "Please enter the bank reference or the depositor's name.");
+            if (!passportFile) return showPayAlert("danger", "Please add your child's passport photograph.");
+            if (!receiptFile) return showPayAlert("danger", "Please add your payment receipt.");
+            paySubmitting = true;
+            btnSubmitPayment.disabled = true;
+            btnSubmitPayment.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Submitting...`;
             try {
                 setPayProgress(10, "Preparing passport photo...");
                 const passportData = await prepareImage(payPassport.files[0], PASSPORT_STEPS, PASSPORT_MAX_CHARS, "Passport photo");
@@ -1302,17 +1201,22 @@
                 showPayAlert("success", "Submitted! The bursary will verify your payment. You can follow the status in the ledger below.");
                 setTimeout(() => payProgressWrap.classList.add("d-none"), 2500);
             } catch (err) {
-                console.warn("Payment submission failed", err && err.code ? err.code : "");
+                console.error("Payment submission failed.");
                 payProgressWrap.classList.add("d-none");
                 showPayAlert("danger", friendlyPayError(err));
             } finally {
-                resetPayButton();
+                paySubmitting = false;
+                btnSubmitPayment.disabled = false;
+                btnSubmitPayment.innerHTML = `<i class="bi bi-cloud-arrow-up me-1"></i> Submit for Verification`;
             }
         });
         // Helpers
         function clearAlerts() {
             authAlert.classList.add("d-none");
             authSuccessAlert.classList.add("d-none");
+        }
+        function formatAuthError() {
+            return "Authentication failed. Please check your connection and try again.";
         }
         function escapeHtml(str) {
             return String(str).replace(/[&<>"']/g, match => ({
@@ -1344,15 +1248,15 @@
             stopOptional();
             optionalUnsubs.push(onSnapshot(query(collection(db, "catalogItems"), where("enabled", "==", true)), (snap) => {
                 catalogItems = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderCatalog();
-            }, (err) => { console.warn("Catalog load failed", err && err.code ? err.code : ""); render(document.getElementById("catalogArea"), `<div class="small text-muted">Optional charges are not available right now.</div>`); }));
+            }, (err) => { console.warn("catalog load failed."); document.getElementById("catalogArea").innerHTML = '<div class="small text-muted">Optional charges are not available right now.</div>'; }));
             optionalUnsubs.push(onSnapshot(query(collection(db, "itemEnquiries"), where("userId", "==", uid)), (snap) => {
                 myEnquiries = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderMyEnquiries();
-            }, (err) => console.warn("Enquiry sync failed", err && err.code ? err.code : "")));
+            }, (err) => console.warn("enquiries load failed.")));
             optionalUnsubs.push(onSnapshot(query(collection(db, "additionalCharges"), where("userId", "==", uid)), (snap) => {
                 if (chargesLoaded) snap.docChanges().forEach(ch => { if (ch.type !== "removed" && !ch.doc.metadata.hasPendingWrites) portalToast(ch.type === "added" ? "The school has sent you a confirmed charge. See it in your ledger below." : "One of your additional charges was updated."); });
                 chargesLoaded = true;
                 chargesList = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderCharges(); updatePayForOptions();
-            }, (err) => console.warn("Charge sync failed", err && err.code ? err.code : "")));
+            }, (err) => console.warn("charges load failed.")));
         }
         function itemRow(i) {
             const price = typeof i.price === "number" ? (i.priceMax ? `${fmtN(i.price)} – ${fmtN(i.priceMax)}` : fmtN(i.price)) : null, tags = [];
@@ -1360,77 +1264,52 @@
             if (i.locationDependent) tags.push("Dependent on location");
             if (i.needsConfirmation || price === null) tags.push("Subject to administrative confirmation");
             const sel = ocSelected[i.id];
-            const row = html`<div class="oc-item d-flex align-items-center gap-2 py-2 border-bottom"><input class="form-check-input mt-0 oc-check" type="checkbox" data-id="${i.id}" id="oc_${i.id}">
-                <label class="flex-fill" for="oc_${i.id}"><span class="fw-semibold">${i.name}</span><span class="d-block small text-muted">${tags.join(" · ")}</span></label>
-                ${i.billing === "item" ? html`<input type="number" min="1" max="20" value="${sel || 1}" class="form-control form-control-sm oc-qty" style="width:68px" data-id="${i.id}" aria-label="Quantity">` : null}
+            return `<div class="oc-item d-flex align-items-center gap-2 py-2 border-bottom"><input class="form-check-input mt-0 oc-check" type="checkbox" data-id="${i.id}" id="oc_${i.id}" ${sel ? "checked" : ""}>
+                <label class="flex-fill" for="oc_${i.id}"><span class="fw-semibold">${escapeHtml(i.name)}</span><span class="d-block small text-muted">${escapeHtml(tags.join(" · "))}</span></label>
+                ${i.billing === "item" ? `<input type="number" min="1" max="20" value="${sel || 1}" class="form-control form-control-sm oc-qty" style="width:68px" data-id="${i.id}" aria-label="Quantity">` : ""}
                 <span class="fw-bold text-nowrap">${price || "—"}</span></div>`;
-            row.querySelector(".oc-check").checked = !!sel;
-            return row;
         }
         function renderCatalog() {
             const area = document.getElementById("catalogArea");
-            if (!catalogItems.length) { render(area, `<div class="small text-muted">No optional items are listed yet.</div>`); return; }
-            area.replaceChildren(...ITEM_CATS.map(cat => {
-                const items = catalogItems.filter(i => i.category === cat).sort((a, b) => a.name.localeCompare(b.name));
-                if (!items.length) return null;
-                const rowFrag = document.createDocumentFragment();
-                items.forEach(i => rowFrag.appendChild(itemRow(i)));
-                return html`<div class="oc-cat mb-3"><div class="fw-bold mb-1">${cat}</div>${rowFrag}</div>`;
-            }).filter(Boolean));
+            if (!catalogItems.length) { area.innerHTML = '<div class="small text-muted">No optional items are listed yet.</div>'; return; }
+            area.innerHTML = ITEM_CATS.map(cat => { const items = catalogItems.filter(i => i.category === cat).sort((a, b) => a.name.localeCompare(b.name));
+                return items.length ? `<div class="oc-cat mb-3"><div class="fw-bold mb-1">${escapeHtml(cat)}</div>${items.map(itemRow).join("")}</div>` : ""; }).join("");
             updateOcSummary();
         }
         function updateOcSummary() {
             const ids = Object.keys(ocSelected).filter(id => catalogItems.some(i => i.id === id)); let est = 0, tbc = 0;
             ids.forEach(id => { const it = catalogItems.find(i => i.id === id); if (typeof it.price === "number") est += it.price * ocSelected[id]; else tbc++; });
-            const summary = document.getElementById("ocSummary");
-            if (!ids.length) { summary.textContent = "No items selected."; return; }
-            render(summary, `${ids.length} item${ids.length > 1 ? "s" : ""} selected. Estimated from listed prices: <strong>${fmtN(est)}</strong>${tbc ? " (+ " + tbc + " to be confirmed)" : ""}. The school confirms the final amount.`);
+            document.getElementById("ocSummary").innerHTML = ids.length ? `${ids.length} item${ids.length > 1 ? "s" : ""} selected. Estimated from listed prices: <strong>${fmtN(est)}</strong>${tbc ? ` (+ ${tbc} to be confirmed)` : ""}. The school confirms the final amount.` : "No items selected.";
         }
         function showOcAlert(kind, msg) { const a = document.getElementById("ocAlert"); a.className = `alert alert-${kind} py-2 small`; a.textContent = msg; }
         function renderMyEnquiries() {
             const el = document.getElementById("myItemEnquiries");
             const rows = myEnquiries.slice().sort((a, b) => ((b.createdAt && b.createdAt.toMillis && b.createdAt.toMillis()) || Infinity) - ((a.createdAt && a.createdAt.toMillis && a.createdAt.toMillis()) || Infinity));
-            const frag = document.createDocumentFragment();
-            if (rows.length) frag.appendChild(html`<div class="fw-bold small mb-2">My enquiries</div>`);
-            rows.forEach(e => {
-                const pillClass = ["completed", "payment_verified"].includes(e.status) ? "done" : (["pending_review", "under_review", "awaiting_payment"].includes(e.status) ? "wait" : "");
-                const itemText = (e.items || []).map(i => i.name + " × " + i.qty).join(", ");
-                frag.appendChild(html`<div class="border rounded p-2 mb-2 small"><div class="d-flex justify-content-between gap-2"><span>${e.createdAt && e.createdAt.toDate ? e.createdAt.toDate().toLocaleDateString() : ""} · ${e.childName} · ${itemText}</span><span class="chg-pill ${pillClass}">${(ENQ_LABEL[e.status] || e.status).toUpperCase()}</span></div>
-                ${e.adminRemarks ? html`<div class="text-muted mt-1">School: “${e.adminRemarks}”</div>` : null}</div>`);
-            });
-            el.replaceChildren(frag);
+            el.innerHTML = rows.length ? `<div class="fw-bold small mb-2">My enquiries</div>` + rows.map(e => `<div class="border rounded p-2 mb-2 small"><div class="d-flex justify-content-between gap-2"><span>${e.createdAt && e.createdAt.toDate ? e.createdAt.toDate().toLocaleDateString() : ""} · ${escapeHtml(e.childName)} · ${(e.items || []).map(i => escapeHtml(i.name) + " × " + i.qty).join(", ")}</span><span class="chg-pill ${["completed", "payment_verified"].includes(e.status) ? "done" : (["pending_review", "under_review", "awaiting_payment"].includes(e.status) ? "wait" : "")}">${(ENQ_LABEL[e.status] || e.status).toUpperCase()}</span></div>
+                ${e.adminRemarks ? `<div class="text-muted mt-1">School: “${escapeHtml(e.adminRemarks)}”</div>` : ""}</div>`).join("") : "";
         }
         async function submitItemEnquiry(ev) {
             ev.preventDefault();
-            if (ocBusy) return;
-            const user = auth.currentUser;
-            if (!user || user.uid === PRIMARY_ADMIN_UID) return;
-            ocBusy = true;
-            const btn = document.getElementById("btnItemEnquiry");
-            btn.disabled = true;
-            const failOc = (msg) => { showOcAlert("danger", msg); ocBusy = false; btn.disabled = false; };
+            const user = auth.currentUser; if (ocBusy || !user || user.uid === PRIMARY_ADMIN_UID) return;
             const child = document.getElementById("ocChild").value.trim().replace(/\s+/g, " "), cls = document.getElementById("ocClass").value, term = document.getElementById("ocTerm").value, notes = document.getElementById("ocNotes").value.trim();
             const items = Object.entries(ocSelected).map(([id, qty]) => { const it = catalogItems.find(x => x.id === id);
                 return it ? { itemId: id, name: it.name, category: it.category, qty: Math.max(1, Math.min(20, Number(qty) || 1)), unitPrice: typeof it.price === "number" ? it.price : null, billing: it.billing || "unspecified" } : null; }).filter(Boolean);
-            if (!items.length) return failOc("Please tick at least one item.");
-            if (child.length < 3) return failOc("Please enter your child's full name.");
-            if (!FEE_BREAKDOWN_MATRIX[cls]) return failOc("Please select your child's class.");
-            if (!activeSession) return failOc("The school session is not set yet. Please try again shortly.");
+            if (!items.length) return showOcAlert("danger", "Please tick at least one item.");
+            if (child.length < 3) return showOcAlert("danger", "Please enter your child's full name.");
+            if (!FEE_BREAKDOWN_MATRIX[cls]) return showOcAlert("danger", "Please select your child's class.");
+            if (!activeSession) return showOcAlert("danger", "The school session is not set yet. Please try again shortly.");
             const est = items.reduce((a, i) => a + (i.unitPrice || 0) * i.qty, 0);
             const key = [child.toLowerCase(), cls, term, activeSession, new Date().toISOString().slice(0, 10), ...items.map(i => i.itemId + ":" + i.qty).sort()].join("|");
-            const id = `${user.uid}_${hashStr(key)}`;
-            if (myEnquiries.some(e => e.id === id)) {
-                showOcAlert("warning", "You have already sent this same enquiry today. You can follow it under My enquiries.");
-                ocBusy = false; btn.disabled = false; return;
-            }
-            setBusyLabel(btn, true, "Sending...");
+            const id = `${user.uid}_${hashStr(key)}`, btn = document.getElementById("btnItemEnquiry");
+            if (myEnquiries.some(e => e.id === id)) return showOcAlert("warning", "You have already sent this same enquiry today. You can follow it under My enquiries.");
+            ocBusy = true; btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Sending...';
             try {
                 await setDoc(doc(db, "itemEnquiries", id), { userId: user.uid, parentName: user.displayName || user.email.split("@")[0], parentEmail: user.email, childName: child, classInterest: cls,
                     session: activeSession, term, items, estimatedTotal: est, notes, status: "pending_review", createdAt: serverTimestamp() });
                 ocSelected = {}; document.getElementById("ocNotes").value = ""; renderCatalog();
                 showOcAlert("success", "Enquiry received. Status: PENDING ADMIN REVIEW. The school will confirm the amount and send it to your ledger.");
             } catch (err) {
-                console.warn("Item enquiry failed", err && err.code ? err.code : "");
+                console.error("Enquiry failed.");
                 showOcAlert("danger", "Your enquiry could not be sent. Please try again, or contact the school if it keeps happening.");
             } finally { ocBusy = false; btn.disabled = false; btn.textContent = "Send Enquiry"; }
         }
@@ -1443,32 +1322,23 @@
         function renderCharges() {
             const area = document.getElementById("chargesArea");
             const rows = chargesList.filter(c => c.status !== "cancelled").sort((a, b) => ((b.approvedAt && b.approvedAt.toMillis && b.approvedAt.toMillis()) || 0) - ((a.approvedAt && a.approvedAt.toMillis && a.approvedAt.toMillis()) || 0));
-            if (!rows.length) { area.replaceChildren(); return; }
-            const frag = html`<div class="fw-bold mb-2 mt-1"><i class="bi bi-receipt me-1"></i>ADDITIONAL FEES &amp; ACTIVITY CHARGES</div>`;
-            rows.forEach(c => {
-                const [lbl, cls] = chargeStatus(c);
-                const itemFrag = document.createDocumentFragment();
-                (c.items || []).forEach(i => itemFrag.appendChild(html`<div class="d-flex justify-content-between small"><span>${i.name} × ${i.qty}</span><span>${fmtN(i.lineTotal)}</span></div>`));
-                frag.appendChild(html`<div class="chg-card"><div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2"><span class="chg-pill ${cls}">${lbl}</span><span class="small text-muted">${c.childName} · ${c.classInterest || ""} · ${c.term || ""} · ${c.session || ""}</span></div>
-                    ${itemFrag}
+            if (!rows.length) { area.innerHTML = ""; return; }
+            area.innerHTML = `<div class="fw-bold mb-2 mt-1"><i class="bi bi-receipt me-1"></i>ADDITIONAL FEES &amp; ACTIVITY CHARGES</div>` + rows.map(c => { const [lbl, cls] = chargeStatus(c);
+                return `<div class="chg-card"><div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2"><span class="chg-pill ${cls}">${lbl}</span><span class="small text-muted">${escapeHtml(c.childName)} · ${escapeHtml(c.classInterest || "")} · ${escapeHtml(c.term || "")} · ${escapeHtml(c.session || "")}</span></div>
+                    ${(c.items || []).map(i => `<div class="d-flex justify-content-between small"><span>${escapeHtml(i.name)} × ${i.qty}</span><span>${fmtN(i.lineTotal)}</span></div>`).join("")}
                     <div class="d-flex justify-content-between small mt-1"><span>Confirmed amount</span><strong>${fmtN(c.confirmedAmount)}</strong></div>
-                    ${Number(c.additionalBalance) > 0 ? html`<div class="d-flex justify-content-between small"><span>Additional balance</span><strong>${fmtN(c.additionalBalance)}</strong></div>` : null}
+                    ${Number(c.additionalBalance) > 0 ? `<div class="d-flex justify-content-between small"><span>Additional balance</span><strong>${fmtN(c.additionalBalance)}</strong></div>` : ""}
                     <div class="small text-muted mt-2">Total payable</div><div class="chg-amt">${fmtN(c.totalPayable)}</div>
                     <div class="small text-muted">Paid so far ${fmtN(c.paidAmount)} · Remaining <strong>${fmtN(c.remainingAmount)}</strong></div>
-                    ${c.adminRemarks ? html`<div class="mt-2 small"><span class="fw-bold">Message from Administration:</span> <span class="fst-italic">“${c.adminRemarks}”</span></div>` : null}
+                    ${c.adminRemarks ? `<div class="mt-2 small"><span class="fw-bold">Message from Administration:</span> <span class="fst-italic">“${escapeHtml(c.adminRemarks)}”</span></div>` : ""}
                     <div class="small text-muted mt-2">Approved: ${c.approvedAt && c.approvedAt.toDate ? c.approvedAt.toDate().toLocaleString() : "N/A"}</div>
-                    ${Number(c.remainingAmount) > 0 ? html`<button class="btn btn-sm btn-primary mt-2" data-pay="${c.id}">Pay this charge</button>` : null}</div>`);
-            });
-            area.replaceChildren(frag);
+                    ${Number(c.remainingAmount) > 0 ? `<button class="btn btn-sm btn-primary mt-2" data-pay="${c.id}">Pay this charge</button>` : ""}</div>`; }).join("");
         }
         // "Paying for" choice on the existing payment form (reuses the same upload + verification workflow)
         function updatePayForOptions() {
             const cur = payFor.value;
-            const options = html`<option value="fees">School fees (term bill)</option>`;
-            chargesList.filter(c => ["awaiting_payment", "payment_verified"].includes(c.status) && Number(c.remainingAmount) > 0).forEach(c => {
-                options.appendChild(html`<option value="${c.id}">Additional charge: ${(c.items || []).map(i => i.name).join(", ").slice(0, 60)} (${fmtN(c.remainingAmount)})</option>`);
-            });
-            payFor.replaceChildren(options);
+            payFor.innerHTML = '<option value="fees">School fees (term bill)</option>' + chargesList.filter(c => ["awaiting_payment", "payment_verified"].includes(c.status) && Number(c.remainingAmount) > 0)
+                .map(c => `<option value="${c.id}">Additional charge: ${escapeHtml((c.items || []).map(i => i.name).join(", ").slice(0, 60))} (${fmtN(c.remainingAmount)})</option>`).join("");
             payFor.value = [...payFor.options].some(o => o.value === cur) ? cur : "fees";
         }
         function chargeRemaining(id) { const c = chargesList.find(x => x.id === id); return c ? Number(c.remainingAmount) : null; }
@@ -1477,7 +1347,7 @@
             if (ch) {
                 row.classList.add("d-none");
                 payFeeHint.className = "alert py-2 small mb-2 alert-light border";
-                render(payFeeHint, `Paying for: <strong>${(ch.items || []).map(i => i.name).join(", ")}</strong>. Remaining: <strong>${fmtN(ch.remainingAmount)}</strong>`);
+                payFeeHint.innerHTML = `Paying for: <strong>${escapeHtml((ch.items || []).map(i => i.name).join(", "))}</strong>. Remaining: <strong>${fmtN(ch.remainingAmount)}</strong>`;
                 payChildName.value = ch.childName; if ([...payClass.options].some(o => o.value === ch.classInterest)) payClass.value = ch.classInterest;
                 payAmount.value = ch.remainingAmount; updateRouteNotice();
             } else { row.classList.remove("d-none"); updateTermUI(); updateFeeHint(); }
@@ -1488,14 +1358,8 @@
             payFor.value = b.dataset.pay; onPayForChange(); formPayment.scrollIntoView({ behavior: "smooth", block: "start" });
         });
         // Enquiry form wiring
-        const ocClassSelect = document.getElementById("ocClass");
-        if (payClass.options.length > 1) {
-            ocClassSelect.replaceChildren(...Array.from(payClass.options).map(o => o.cloneNode(true)));
-        } else {
-            const ocOptions = html`<option value="" selected disabled>-- Select class --</option>`;
-            Object.keys(FEE_BREAKDOWN_MATRIX).forEach(k => ocOptions.appendChild(html`<option value="${k}">${k}</option>`));
-            ocClassSelect.replaceChildren(ocOptions);
-        }
+        document.getElementById("ocClass").innerHTML = payClass.options.length > 1 ? payClass.innerHTML
+            : '<option value="" selected disabled>-- Select class --</option>' + Object.keys(FEE_BREAKDOWN_MATRIX).map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join("");
         document.getElementById("formItemEnquiry").addEventListener("submit", submitItemEnquiry);
         document.getElementById("catalogArea").addEventListener("change", ev => {
             const c = ev.target.closest(".oc-check"), q = ev.target.closest(".oc-qty");
@@ -1509,11 +1373,8 @@
         function renderContacts() {
             const open = lagosOpen();
             document.getElementById("contactMsg").textContent = open ? "Our enquiry lines are open now (7:00 AM – 5:00 PM WAT)." : "Enquiry contacts are available from 7:00 AM to 5:00 PM WAT (Africa/Lagos). Please come back during those hours.";
-            const contactFrag = document.createDocumentFragment();
-            CONTACTS.forEach(([n, w]) => contactFrag.appendChild(open
-                ? html`<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 py-1"><span class="fw-semibold">${n}</span><span class="d-flex gap-2"><a class="btn btn-sm btn-outline-success" href="tel:+${w}">Call</a><a class="btn btn-sm btn-success" href="https://wa.me/${w}" target="_blank" rel="noopener noreferrer">WhatsApp</a></span></div>`
-                : html`<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 py-1"><span class="fw-semibold">${n}</span><span class="d-flex gap-2"><button class="btn btn-sm btn-outline-secondary" disabled>Call</button><button class="btn btn-sm btn-secondary" disabled>WhatsApp</button></span></div>`));
-            document.getElementById("contactList").replaceChildren(contactFrag);
+            document.getElementById("contactList").innerHTML = CONTACTS.map(([n, w]) => `<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 py-1"><span class="fw-semibold">${n}</span><span class="d-flex gap-2">` +
+                (open ? `<a class="btn btn-sm btn-outline-success" href="tel:+${w}">Call</a><a class="btn btn-sm btn-success" href="https://wa.me/${w}" target="_blank" rel="noopener">WhatsApp</a>`
+                      : `<button class="btn btn-sm btn-outline-secondary" disabled>Call</button><button class="btn btn-sm btn-secondary" disabled>WhatsApp</button>`) + `</span></div>`).join("");
         }
         renderContacts(); setInterval(renderContacts, 30000);
-  })();
