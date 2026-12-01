@@ -70,12 +70,75 @@
         }
         startCopyrightYearSync();
 
+        // Idle auto-logout (3 minutes of inactivity while admin is authenticated)
+        const IDLE_TIMEOUT_MS = 180000;
+        const IDLE_EVENTS = ["mousemove", "mousedown", "keydown", "touchstart", "scroll", "wheel"];
+        let idleTimer = null;
+        let idleLastReset = 0;
+        let idleListenersAttached = false;
+        let idleLogoutInProgress = false;
+
+        function resetIdleTimer() {
+            if (!auth.currentUser) return;
+            const now = Date.now();
+            if (now - idleLastReset < 1000) return; // throttle resets to reduce CPU overhead
+            idleLastReset = now;
+            if (idleTimer) clearTimeout(idleTimer);
+            idleTimer = setTimeout(handleIdleTimeout, IDLE_TIMEOUT_MS);
+        }
+
+        async function handleIdleTimeout() {
+            if (idleLogoutInProgress || !auth.currentUser) return;
+            idleLogoutInProgress = true;
+            stopIdleTimer();
+            try { sessionStorage.setItem("admin_logout_reason", "idle"); } catch (_) {}
+            try { await signOut(auth); } catch (error) {
+                console.error("Idle auto-logout sign-out failed:", error);
+            } finally {
+                window.location.href = "admin.html";
+            }
+        }
+
+        function startIdleTimer() {
+            if (!auth.currentUser) return;
+            if (!idleListenersAttached) {
+                IDLE_EVENTS.forEach((evt) => document.addEventListener(evt, resetIdleTimer, { passive: true }));
+                idleListenersAttached = true;
+            }
+            idleLastReset = 0;
+            resetIdleTimer();
+        }
+
+        function stopIdleTimer() {
+            if (idleTimer) {
+                clearTimeout(idleTimer);
+                idleTimer = null;
+            }
+            if (idleListenersAttached) {
+                IDLE_EVENTS.forEach((evt) => document.removeEventListener(evt, resetIdleTimer, { passive: true }));
+                idleListenersAttached = false;
+            }
+        }
+
+        function showIdleLogoutNoticeIfNeeded() {
+            let reason = null;
+            try { reason = sessionStorage.getItem("admin_logout_reason"); } catch (_) {}
+            if (reason !== "idle") return;
+            try { sessionStorage.removeItem("admin_logout_reason"); } catch (_) {}
+            const alertEl = document.getElementById("loginAlert");
+            if (!alertEl) return;
+            alertEl.textContent = "You were logged out due to 3 minutes of inactivity.";
+            alertEl.classList.remove("d-none", "alert-danger", "alert-success");
+            alertEl.classList.add("alert-warning");
+        }
+
         // Auth State Listener
         onAuthStateChanged(auth, async (user) => {
             if (user && user.uid === PRIMARY_ADMIN_UID) {
                 loginModal.hide();
                 mainApp.style.display = "block";
                 startCopyrightYearSync();
+                startIdleTimer();
                 
                 // Matches Image 1 top right: email in gold + white sign out button
                 authSection.innerHTML = `
@@ -90,10 +153,12 @@
                 initBills();
                 initAdminExtras();
             } else {
+                stopIdleTimer();
                 if (user) await signOut(auth);
                 mainApp.style.display = "none";
                 authSection.innerHTML = "";
                 loginModal.show();
+                showIdleLogoutNoticeIfNeeded();
             }
         });
 
@@ -137,6 +202,8 @@
 
             try {
                 alertEl.classList.add("d-none");
+                alertEl.classList.remove("alert-warning");
+                alertEl.classList.add("alert-danger");
                 const cred = await signInWithEmailAndPassword(auth, email, password);
                 if (cred.user.uid !== PRIMARY_ADMIN_UID) {
                     await signOut(auth);
