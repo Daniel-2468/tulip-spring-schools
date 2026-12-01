@@ -32,7 +32,7 @@
             appId: "1:593548439553:web:8eefb9084511b482a5d000"
         };
 
-        const PRIMARY_ADMIN_UID = "wrx6UOESGYfcp0oXsKywerliL4g2";
+        const PRIMARY_ADMIN_UID = "KexPccgC86WEQ9BVLEiFHvTwxR62";
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
@@ -110,18 +110,23 @@
         // Translate Firebase auth errors into safe, user-friendly copy.
         // Raw Firebase errors (error.message) are never written to the DOM.
         function getFriendlyAuthError(error) {
-            switch (error && error.code) {
-                case "auth/network-request-failed":
-                    return "Connect to the internet to have Access";
-                case "auth/invalid-credential":
-                case "auth/wrong-password":
-                case "auth/user-not-found":
-                    return "Invalid email or password. Please try again.";
-                case "auth/too-many-requests":
-                    return "Too many failed attempts. Please try again later.";
-                default:
-                    return "Authentication failed. Please check your connection and try again.";
+            const code = error && error.code;
+
+            // Only show connection error if truly offline or network failed
+            if (!navigator.onLine || code === "auth/network-request-failed") {
+                return "Authentication failed. Please check your internet connection and try again.";
             }
+            if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+                return "Incorrect admin email or password. Please verify your credentials.";
+            }
+            if (code === "auth/too-many-requests") {
+                return "Access temporarily disabled due to many failed attempts. Please try again later.";
+            }
+            if (code === "auth/operation-not-allowed" || code === "auth/unauthorized-domain") {
+                return "Domain or API key authorization issue. Check Firebase console settings.";
+            }
+
+            return "An error occurred during authentication. Please try again.";
         }
 
         document.getElementById("loginForm").addEventListener("submit", async (e) => {
@@ -138,8 +143,27 @@
                     throw new Error("Unauthorized account. Only designated admin UID can enter.");
                 }
                 try { if (document.getElementById("chkRememberAdmin").checked) localStorage.setItem(ADMIN_EMAIL_KEY, email); else localStorage.removeItem(ADMIN_EMAIL_KEY); } catch (_) {}
-            } catch (err) {
-                alertEl.textContent = getFriendlyAuthError(err);
+            } catch (error) {
+                console.error("Admin Auth Error Code:", error.code);
+                console.error("Admin Auth Error Message:", error.message);
+
+                let errorMsg = "An error occurred during authentication. Please try again.";
+
+                // Only show connection error if truly offline or network failed:
+                if (!navigator.onLine || error.code === 'auth/network-request-failed') {
+                    errorMsg = "Authentication failed. Please check your internet connection and try again.";
+                } else if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
+                    errorMsg = "Incorrect admin email or password. Please verify your credentials.";
+                } else if (error.code === 'auth/too-many-requests') {
+                    errorMsg = "Access temporarily disabled due to many failed attempts. Please try again later.";
+                } else if (error.code === 'auth/operation-not-allowed' || error.code === 'auth/unauthorized-domain') {
+                    errorMsg = "Domain or API key authorization issue. Check Firebase console settings.";
+                } else if (error.message === "Unauthorized account. Only designated admin UID can enter.") {
+                    errorMsg = "Unauthorized account. Only the designated admin can sign in.";
+                }
+
+                // Display errorMsg in the UI error box
+                alertEl.textContent = errorMsg;
                 alertEl.classList.remove("d-none");
             }
         });

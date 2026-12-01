@@ -1020,14 +1020,14 @@
             </div>
             <div class="form-group">
               <label for="phoneNumber">Phone Number *</label>
-              <input type="tel" id="phoneNumber" name="phoneNumber" placeholder="+234..." autocomplete="tel" inputmode="tel" maxlength="16" required/>
+              <input type="tel" id="phoneNumber" name="phoneNumber" placeholder="0801 234 5678 or +234 801 234 5678" autocomplete="tel" inputmode="tel" maxlength="17" required/>
               <small class="field-error" id="phoneNumberError" role="alert"></small>
             </div>
           </div>
 
           <div class="form-group">
-            <label for="parentEmail">Email Address</label>
-            <input type="email" id="parentEmail" name="parentEmail" placeholder="name@email.com" autocomplete="email" maxlength="120"/>
+            <label for="parentEmail">Email Address *</label>
+            <input type="email" id="parentEmail" name="parentEmail" placeholder="name@email.com" autocomplete="email" maxlength="120" required/>
             <small class="field-error" id="parentEmailError" role="alert"></small>
           </div>
 
@@ -1071,6 +1071,10 @@
           <div class="hp-field" aria-hidden="true">
             <label for="website">Leave this field empty</label>
             <input type="text" id="website" name="website" tabindex="-1" autocomplete="off"/>
+          </div>
+
+          <div style="opacity:0;position:absolute;top:0;left:-5000px;height:0;width:0;z-index:-1;overflow:hidden;pointer-events:none;" aria-hidden="true">
+            <input type="text" name="extra_details" id="extra_details" tabindex="-1" autocomplete="off">
           </div>
 
           <button type="submit" class="btn btn-red" id="enquirySubmit" style="width:100%;">Submit Admission Enquiry &rarr;</button>
@@ -1154,8 +1158,11 @@
   </footer>
 
   <!-- ===== FLOATING BUTTONS ===== -->
-  <a href="https://wa.me/2347026862713?text=Hello%2C%20I%20would%20like%20to%20enquire%20about%20admissions%20at%20Tulip%20Spring%20Schools" 
-     class="whatsapp-float" target="_blank" aria-label="Chat on WhatsApp">💬</a>
+  <!-- WhatsApp URL is assembled at click time in script1.js; no raw number or wa.me href in the markup. -->
+  <div class="whatsapp-float-container">
+    <button type="button" id="whatsapp-btn" class="whatsapp-float" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">💬</button>
+    <a href="#chat-bot-trap" class="wa-bot-trap" tabindex="-1" aria-hidden="true" style="opacity:0;position:absolute;left:-5000px;pointer-events:none;">WhatsApp Enquiry</a>
+  </div>
 
   <button class="back-to-top" id="backToTop" aria-label="Back to Top">↑</button>
 

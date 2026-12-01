@@ -237,9 +237,11 @@ body {
     padding-top: 2px; /* This allows you to control exactly how "high" it sits */
 }
 .letterhead-logo {
-    width: 86px;
-    height: 86px;
+    width: 82px;
+    height: 82px;
     max-width: none;
+    flex-shrink: 0;
+    margin-left: 8px; /* nudges the logo slightly to the right */
     object-fit: contain;
     display: block;
 }
@@ -693,7 +695,7 @@ input[type="search"]:focus { border-color: var(--gold-accent); box-shadow: 0 0 0
     .letterhead-top-grid { grid-template-columns: 1fr; justify-items: center; gap: 0.5rem; }
     .letterhead-logo-col { width: auto; min-width: 0; justify-content: center; }
     .letterhead-spacer-col { display: none; }
-    .letterhead-logo { width: 64px; height: 64px; }
+    .letterhead-logo { width: 64px; height: 64px; margin-left: 0; }
     .letterhead-center-col { width: 100%; overflow-wrap: anywhere; }
     .letterhead-school-name { font-size: 1.12rem; letter-spacing: 0; }
     .letterhead-levels { font-size: 0.66rem; letter-spacing: 1px; overflow-wrap: anywhere; }
@@ -794,4 +796,51 @@ input[type="search"]:focus { border-color: var(--gold-accent); box-shadow: 0 0 0
     .account-num-display { font-size: 0.95rem; letter-spacing: 0; }
     .letterhead-school-name { font-size: 1rem; }
     .status-badge, .chg-pill { font-size: 0.7rem; padding: 0.28rem 0.55rem; letter-spacing: 0.02em; }
+}
+
+/* ======================================================= */
+/* ONE-PAGE INVOICE PRINT (used by the Print / Save button) */
+/* The button copies the invoice into #printSheet, measures  */
+/* it, and shrinks it just enough to fit a single A4 page.   */
+/* On screen the sheet is never shown.                       */
+/* ======================================================= */
+#printSheet { display: none; }
+.print-sheet-inner { padding: 0 !important; background: #FFFFFF; }
+@media print {
+    body.print-invoice-mode {
+        height: auto !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #FFFFFF !important;
+    }
+    html:has(body.print-invoice-mode) { height: auto !important; overflow: visible !important; }
+    body.print-invoice-mode > *:not(#printSheet) { display: none !important; }
+    body.print-invoice-mode #printSheet,
+    body.print-invoice-mode #printSheet * { visibility: visible !important; }
+    body.print-invoice-mode #printSheet {
+        display: block !important;
+        position: static !important;
+        zoom: var(--print-scale, 1);
+        background: #FFFFFF;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+    body.print-invoice-mode #printSheet * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+    body.print-invoice-mode #printSheet .table-responsive { overflow: visible !important; }
+    body.print-invoice-mode #printSheet table,
+    body.print-invoice-mode #printSheet tr,
+    body.print-invoice-mode #printSheet .total-bill-box,
+    body.print-invoice-mode #printSheet .bursary-endorsement-box,
+    body.print-invoice-mode #printSheet .official-letterhead {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+    body.print-invoice-mode #printSheet .letterhead-top-grid {
+        display: grid !important;
+        grid-template-columns: 80px 1fr 80px !important;
+    }
 }

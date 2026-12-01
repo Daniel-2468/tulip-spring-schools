@@ -387,7 +387,7 @@
       // 4. ADMISSIONS ENQUIRY FORM → WHATSAPP
       //    One handler: live input cleaning, validation, submit.
       // ==========================================
-      const WHATSAPP_NUMBER = '2347026862713'; // school WhatsApp (same as floating button)
+      const WHATSAPP_NUMBER = '2347082961167'; // school WhatsApp (same as floating button)
       const enquiryForm = document.getElementById('enquiryForm');
 
       /* helpers start */
@@ -451,9 +451,75 @@
           this.value = cleanName(this.value);
           if (this.value.trim()) setError(this, '');
         });
-        phoneInput.addEventListener('input', function () {
-          this.value = cleanPhone(this.value);
-          if (this.value) setError(this, '');
+        // ---- Nigerian phone: live auto-formatting ----
+        // Local: 0801 234 5678 (max 11 digits) | Intl: +234 801 234 5678 (max 13 digits)
+        const NG_LOCAL_MAX_DIGITS = 11; // 0 + 10 national digits
+        const NG_INTL_MAX_DIGITS = 13;  // 234 + 10 national digits
+
+        function formatNigerianPhone(raw) {
+          const digits = raw.replace(/\D/g, '');
+          const startsPlus = /^\s*\+/.test(raw);
+
+          if (/^234/.test(digits)) {
+            const national = digits.slice(3).slice(0, NG_INTL_MAX_DIGITS - 3);
+            let out = '+234';
+            if (national.length) out += ' ' + national.slice(0, 3);
+            if (national.length > 3) out += ' ' + national.slice(3, 6);
+            if (national.length > 6) out += ' ' + national.slice(6, 10);
+            return out;
+          }
+
+          // Still typing "+234", or a different country code: leave it as typed.
+          if (startsPlus) return '+' + digits.slice(0, NG_INTL_MAX_DIGITS);
+
+          const local = digits.slice(0, NG_LOCAL_MAX_DIGITS);
+          let out = local.slice(0, 4);
+          if (local.length > 4) out += ' ' + local.slice(4, 7);
+          if (local.length > 7) out += ' ' + local.slice(7, 11);
+          return out;
+        }
+
+        let lastPhoneDigits = '';
+
+        phoneInput.addEventListener('input', function (e) {
+          const raw = this.value;
+          const caret = this.selectionStart == null ? raw.length : this.selectionStart;
+          const hasPlus = /^\s*\+/.test(raw);
+          let digits = raw.replace(/\D/g, '');
+          let digitsBeforeCaret = raw.slice(0, caret).replace(/\D/g, '').length;
+
+          // If the user only deleted a formatting space, remove the adjoining
+          // digit too so backspace/delete never gets stuck on inserted spaces.
+          const inputType = e.inputType || '';
+          if (/^delete/.test(inputType) && digits === lastPhoneDigits && digits) {
+            const forward = inputType === 'deleteContentForward';
+            const at = forward ? digitsBeforeCaret : digitsBeforeCaret - 1;
+            if (at >= 0 && at < digits.length) {
+              digits = digits.slice(0, at) + digits.slice(at + 1);
+              if (!forward) digitsBeforeCaret = Math.max(0, digitsBeforeCaret - 1);
+            }
+          }
+
+          const formatted = formatNigerianPhone((hasPlus ? '+' : '') + digits);
+          lastPhoneDigits = formatted.replace(/\D/g, '');
+          this.value = formatted;
+
+          // Keep the caret in a sensible spot after formatting.
+          if (caret >= raw.length) {
+            this.setSelectionRange(formatted.length, formatted.length);
+          } else {
+            let seen = 0;
+            let pos = 0;
+            for (let i = 0; i < formatted.length; i++) {
+              if (/\d/.test(formatted[i]) && ++seen === digitsBeforeCaret) {
+                pos = i + 1;
+                break;
+              }
+            }
+            this.setSelectionRange(pos, pos);
+          }
+
+          if (formatted) setError(this, '');
         });
         emailInput.addEventListener('input', function () { setError(this, ''); });
         classInput.addEventListener('change', function () { setError(this, ''); });
@@ -465,11 +531,14 @@
           if (nameInput.value.trim().length < 2) fail(nameInput, 'Please enter the parent/guardian name.');
           else setError(nameInput, '');
 
-          if (!normalizePhone(phoneInput.value)) fail(phoneInput, 'Enter a valid phone number, e.g. 08012345678 or +2348012345678.');
+          const cleanedPhone = phoneInput.value.replace(/[\s\-\(\)]/g, '');
+          const isValidNG = /^(?:\+234|234|0)(70|80|81|90|91|71)\d{8}$/.test(cleanedPhone);
+          if (!isValidNG) fail(phoneInput, 'Please enter a valid Nigerian phone number, e.g. 0801 234 5678 or +234 801 234 5678.');
           else setError(phoneInput, '');
 
           const email = emailInput.value.trim();
-          if (email && !isValidEmail(email)) fail(emailInput, 'Enter a valid email like name@email.com, or leave it empty.');
+          if (!email) fail(emailInput, 'Please enter your email address.');
+          else if (!isValidEmail(email)) fail(emailInput, 'Enter a valid email like name@email.com.');
           else setError(emailInput, '');
 
           if (!classInput.value) fail(classInput, 'Please choose a class level.');
@@ -483,6 +552,16 @@
 
         enquiryForm.addEventListener('submit', function (e) {
           e.preventDefault();
+
+          // Honeypot: bots fill the invisible field; real users never see it.
+          const honeypot = document.getElementById('extra_details')?.value;
+          if (honeypot) {
+            // Bot detected: simulate successful submission, reset the form, and return early without writing to Firestore.
+            setStatus('success', 'Thank you! Your enquiry has been submitted.');
+            enquiryForm.reset();
+            return;
+          }
+
           if (submitBtn.disabled) return;
           statusBox.textContent = '';
           statusBox.className = 'form-status';
@@ -494,17 +573,19 @@
 
           const name  = nameInput.value.trim();
           const phone = normalizePhone(phoneInput.value);
-          const email = emailInput.value.trim() || 'Not provided';
+          const email = emailInput.value.trim();
           const cls   = classInput.value;
           const msg   = msgInput.value.trim() || 'No additional message.';
 
-          // Data saved to Firestore (empty string when a field was left blank)
+          // Data saved to Firestore. The database needs a message of at least 5 characters,
+          // so an empty or very short message is saved with a short note added.
+          const dbMessage = msg.length >= 5 ? msg : msg + ' (no further details)';
           const enquiryData = {
             parentName: name,
             phone: phone,
-            email: emailInput.value.trim(),
+            email: email,
             classInterest: cls,
-            message: msgInput.value.trim()
+            message: dbMessage
           };
 
           const messageText =
@@ -522,9 +603,9 @@
           submitBtn.textContent = 'Submitting...';
 
           // Open WhatsApp inside the original click gesture so pop-up blockers
-          // cannot interrupt the parent. No reCAPTCHA UI is ever displayed.
+          // cannot interrupt the parent.
           let win = null;
-          try { win = window.open(waUrl, '_blank'); } catch (err) { win = null; }
+          try { win = window.open(waUrl, '_blank'); if (win) { win.opener = null; } } catch (err) { win = null; }
           if (win) {
             setStatus('success', 'Thank you! Please tap Send in WhatsApp to complete your enquiry.');
             enquiryForm.reset();
@@ -533,24 +614,20 @@
             setStatus('error', 'Your browser blocked WhatsApp from opening.', waUrl, 'Tap here to continue on WhatsApp');
           }
 
-          // Silent reCAPTCHA v3 check, then save the enquiry with its token.
-          getRecaptchaToken('submit_enquiry')
-            .then(function (token) {
-              if (typeof window.saveEnquiry !== 'function') return;
-              const verifiedEnquiryData = Object.assign({}, enquiryData, {
-                recaptchaToken: token,
-                recaptchaAction: 'submit_enquiry'
-              });
-              const savePromise = window.saveEnquiry(verifiedEnquiryData);
-              if (savePromise && typeof savePromise.catch === 'function') {
-                savePromise.catch(function (err) {
-                  console.error('Enquiry could not be saved:', err);
-                });
-              }
-            })
+          // Save the enquiry. The button stays locked until the save finishes (or fails),
+          // so a double tap can never create two enquiry records.
+          let savePromise;
+          try {
+            savePromise = (typeof window.saveEnquiry === 'function')
+              ? window.saveEnquiry(enquiryData)
+              : Promise.resolve();
+          } catch (err) {
+            savePromise = Promise.reject(err);
+          }
+          Promise.resolve(savePromise)
             .catch(function (err) {
-              // Verification problems stay in the console, never in the parent's UI.
-              console.warn('Enquiry verification was skipped:', err);
+              // Problems stay in the console (code only), never in the parent's screen.
+              console.warn('Enquiry could not be saved.', err && err.code ? err.code : '');
             })
             .then(function () {
               submitBtn.disabled = false;
@@ -675,13 +752,45 @@
       video.addEventListener('error', function () {
         console.error('Tour video failed to load. Check that video/skl1.mp4 is uploaded and is H.264 (MP4).');
       });
+
+      // ==========================================
+      // 11. FLOATING WHATSAPP BUTTON (anti-scraper)
+      //     No number or wa.me URL lives in this button's markup.
+      //     The destination is built only on a genuine human gesture,
+      //     and synthetic bot events (isTrusted === false) are ignored.
+      // ==========================================
+      (function initFloatingWhatsApp() {
+        const waBtn = document.getElementById('whatsapp-btn');
+        if (!waBtn) return;
+
+        const waMsg = encodeURIComponent('Hello! I would like to make an enquiry regarding admissions.');
+        let lastOpen = 0;
+
+        function openWhatsApp(event) {
+          // Only a real user-generated event may open the chat.
+          if (!event || event.isTrusted !== true) return;
+
+          // Collapse duplicate touch + click events from one physical tap.
+          const now = Date.now();
+          if (now - lastOpen < 1200) return;
+          lastOpen = now;
+
+          const waUrl = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + waMsg;
+          event.preventDefault();
+          const win = window.open(waUrl, '_blank', 'noopener,noreferrer');
+          if (win) win.opener = null;
+        }
+
+        waBtn.addEventListener('click', openWhatsApp);
+        waBtn.addEventListener('touchend', openWhatsApp, { passive: false });
+      })();
     });
 
 /* ---- Firebase features: saveEnquiry() used by the enquiry form ---- */
     (function () {
       'use strict';
 
-      // Public API used by the enquiry form after reCAPTCHA verification.
+      // Public API used by the enquiry form.
       window.saveEnquiry = function (d) {
         if (!window.db) {
           return Promise.reject(new Error('Firestore is not available.'));
@@ -728,7 +837,7 @@
             });
           }
         }, function (err) {
-          console.warn('Using default academic session fallback:', err);
+          console.warn('Using default academic session fallback.', err && err.code ? err.code : '');
         });
       }
 

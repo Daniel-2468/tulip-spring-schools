@@ -810,15 +810,37 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   bottom: 24px; right: 24px;
   width: 58px; height: 58px;
   background: #25D366;
+  border: 0;
+  padding: 0;
   border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
+  font-family: inherit;
   font-size: 1.75rem;
+  line-height: 1;
   color: var(--white);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
   box-shadow: 0 6px 22px rgba(37,211,102,0.48);
   z-index: 999;
   transition: transform 0.3s ease;
 }
 .whatsapp-float:hover { transform: scale(1.12); }
+.whatsapp-float:focus-visible {
+  outline: 3px solid var(--gold-light);
+  outline-offset: 3px;
+}
+
+/* Honeypot decoy: only link-following bots should ever find or reach this. */
+.wa-bot-trap {
+  position: absolute;
+  left: -5000px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
 
 .back-to-top {
   position: fixed;
@@ -1609,6 +1631,17 @@ select option:disabled {
 .contact-form-card .form-status.error   { color: var(--red, #C0392B); }
 .contact-form-card .form-status a { text-decoration: underline; font-weight: 700; }
 .hp-field { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+/* Anti-bot honeypot: force-hide even if inline styles are stripped */
+#extra_details {
+  position: absolute !important;
+  left: -5000px !important;
+  top: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  opacity: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
 
 /* ===== DEVELOPER SIGNATURE (footer credit) ===== */
 .dev-credit {

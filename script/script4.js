@@ -32,7 +32,7 @@
             messagingSenderId: "593548439553",
             appId: "1:593548439553:web:8eefb9084511b482a5d000"
         };
-        const PRIMARY_ADMIN_UID = "wrx6UOESGYfcp0oXsKywerliL4g2";
+        const PRIMARY_ADMIN_UID = "KexPccgC86WEQ9BVLEiFHvTwxR62";
         const BANK_ACCOUNTS = { Primary: "0824924043", College: "1818656683" };
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
@@ -397,9 +397,40 @@
             billBreakdownModal.show();
         }
         // Print / Save Button
-        document.getElementById("btnPrintBill").addEventListener("click", () => {
+        // Prints the invoice as ONE A4 page: the invoice is copied into its own sheet,
+        // measured, and shrunk only as much as needed (never below 60%).
+        function printInvoiceOnePage() {
+            const area = document.getElementById("billModalPrintArea");
+            if (!area) { window.print(); return; }
+            const old = document.getElementById("printSheet");
+            if (old) old.remove();
+            const sheet = document.createElement("div");
+            sheet.id = "printSheet";
+            const copy = area.cloneNode(true);
+            copy.removeAttribute("id");
+            copy.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
+            copy.classList.add("print-sheet-inner");
+            sheet.appendChild(copy);
+            document.body.appendChild(sheet);
+
+            // Measure at the printable width (A4 minus the 12mm side margins = 186mm).
+            sheet.style.cssText = "display:block;position:absolute;left:-10000px;top:0;width:186mm;visibility:hidden;";
+            const naturalHeight = Math.max(sheet.scrollHeight, 1);
+            const usableHeight = 1010; // about 267mm, a little under A4 minus margins
+            const scale = Math.max(0.6, Math.min(1, usableHeight / naturalHeight));
+            sheet.style.cssText = "";
+            sheet.style.setProperty("--print-scale", String(scale));
+
+            document.body.classList.add("print-invoice-mode");
+            const cleanup = () => {
+                document.body.classList.remove("print-invoice-mode");
+                const s = document.getElementById("printSheet");
+                if (s) s.remove();
+            };
+            window.addEventListener("afterprint", cleanup, { once: true });
             window.print();
-        });
+        }
+        document.getElementById("btnPrintBill").addEventListener("click", printInvoiceOnePage);
         // One-Click "Proceed to Pay for this Class" Action
         document.getElementById("btnProceedToPaymentFromModal").addEventListener("click", () => {
             billBreakdownModal.hide();
@@ -1205,7 +1236,7 @@
         // Login / sign-up messages. One shared message for "wrong password" and "no such account"
         // on purpose: it stops strangers from discovering which emails are registered.
         const AUTH_MSG = {
-            offline: "No internet connection. Please check your network and try again.",
+            offline: "Authentication Failed. Please check your network and try again.",
             badLogin: "Incorrect email or password. New here? Tap Create Account.",
             badEmail: "Please enter a valid email address.",
             tooMany: "Too many attempts. Please wait a few minutes and try again.",

@@ -390,8 +390,7 @@ document.addEventListener('DOMContentLoaded', function() {
       var y = document.getElementById('copyrightYear');
       if (!y) return;
       var saved = '';
-      try { saved = localStorage.getItem('ts_copyright_year') || ''; } catch (e) {
-console.error("DEBUG:", e);}
+      try { saved = localStorage.getItem('ts_copyright_year') || ''; } catch (e) { /* ignore */ }
       y.textContent = /^\d{4}$/.test(saved) ? saved : new Date().getFullYear();
     })();
 
@@ -420,8 +419,7 @@ console.error("DEBUG:", e);}
               const footerYear = /^\d{4}$/.test(yearSetting) ? yearSetting : String(new Date().getFullYear());
               const yearEl = document.getElementById('copyrightYear');
               if (yearEl) yearEl.textContent = footerYear;
-              try { localStorage.setItem('ts_copyright_year', yearSetting); } catch (e) {
-console.error("DEBUG:", e); /* ignore */ }
+              try { localStorage.setItem('ts_copyright_year', yearSetting); } catch (e) { /* ignore */ }
           }
       }, (err) => {
           console.warn("Using automatic footer year", err && err.code ? err.code : "");
@@ -483,8 +481,7 @@ console.error("DEBUG:", e); /* ignore */ }
         link.addEventListener('focus', function () {
           try {
             if (link.matches(':focus-visible') && navLinks) navLinks.classList.add('nav-hover-focus');
-          } catch (e) {
-console.error("DEBUG:", e); /* older browser: hover CSS fallback still applies */ }
+          } catch (e) { /* older browser: hover CSS fallback still applies */ }
         });
         link.addEventListener('blur', function () {
           if (navLinks) navLinks.classList.remove('nav-hover-focus');
